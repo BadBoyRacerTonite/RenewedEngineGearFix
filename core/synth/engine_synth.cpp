@@ -513,10 +513,10 @@ EngineSynth::EngineSynth(const CarSpec& sp, double sampleRate, uint32_t sd)
   bikeJet_ = std::max(0.0, bike["jet"].number(1));
   chainK_ = 0.03 * std::max(0.0, bike["chain"].number(0));
   // no two models of car share a pulley, a tappet clearance or a fan: small differences of each one's own, always the
-  // same for a given car
+  // same for a given car ("ownId": the car it is, when its id also says what was fitted to it)
   {
     uint32_t h = 2166136261u;
-    for (char c : sp.id) h = (h ^ uint8_t(c)) * 16777619u;
+    for (char c : p.find("ownId") ? p["ownId"].string() : sp.id) h = (h ^ uint8_t(c)) * 16777619u;
     for (double& o : own_) { h ^= h << 13; h ^= h >> 17; h ^= h << 5; o = (h >> 8) / 16777216.0; }
   }
   redline = sp.redlineRpm > 0 ? sp.redlineRpm : 7500;

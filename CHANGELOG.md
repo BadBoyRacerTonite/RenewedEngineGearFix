@@ -7,6 +7,8 @@
 - **Cockpit view: no more distortion.** At full throttle the engine was cut flat, and played louder than from outside. It is now
   clean, and about as loud as from the chase camera.
 - **Cockpit view: muffled pops.** The pops and bangs now sound as if heard from inside the car, like the engine.
+- **Tuning keeps the character of the car.** A new exhaust changes the exhaust only: the intake and the engine's own noises stay the
+  car's. Before, they changed a little too, at random.
 - **Idles that differ.** A modern engine idles evenly, with the beat of its own cylinders. An old V8 or a race cam lopes. Before, most
   sporty engines missed at random at idle, all in the same way.
 
@@ -21,6 +23,7 @@
   - the revs hunt, and the burns vary, with the overlap that is left (`rough_`);
   - the intake's resonances and the block's follow the size of the engine. They were the same on every car;
   - the valves are heard shutting, two a cylinder, each a little differently.
+- `ownId` in a sheet: what a car's own small differences are drawn from, instead of its `id`. The catalog sets it on tuning lines.
 
 ## 0.5.0
 

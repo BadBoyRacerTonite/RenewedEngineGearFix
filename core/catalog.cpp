@@ -244,6 +244,11 @@ Catalog LoadCatalog(const std::filesystem::path& dir, const std::map<std::string
       Child(ac2, "tips") = stockTips;
     }
     Child(p, "id") = Str(id);
+    // (a tuning line does not change the car: its small differences stay those of the stock one)
+    if (exId != stockId) {
+      std::string same = id;
+      Child(p, "ownId") = Str(same.erase(same.find('>'), exId.size() + 1));
+    }
     Child(p, "name") = Str((*eng)["name"].string() + " / " + (*ex)["name"].string());
     cat.profiles.push_back(grw::carFromJson(p));
     Transmission tr;
