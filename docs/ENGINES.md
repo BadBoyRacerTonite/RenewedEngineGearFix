@@ -3,9 +3,6 @@
 Each pack has its own engines, in `data/<pack>/engines.json`. The tables below are written from these files by
 `tools/doc_tables.py`. For the other way round, car by car, see [VEHICLES.md](VEHICLES.md).
 
-The engines are **GTA-style**: a real engine is only a reference for how an engine of that kind is built. None is named after a
-real product.
-
 Two cars with the same engine still differ: each has its own exhaust, gearbox and small changes in `vehicles.json`.
 
 ## Where the numbers come from

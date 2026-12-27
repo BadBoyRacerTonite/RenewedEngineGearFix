@@ -8,11 +8,8 @@ before you call an engine done. Never claim that an engine "sounds right" from t
 
 ## 0. Ground rules
 
-- **GTA-style engines, not real ones.** An engine is written for the game's cars that use it. A real engine may be used
-  as an example of what an engine *of that kind* is like (its layout, its rev range, its torque shape), but the entry
-  is not named after a real product and does not claim to be one.
-- **Say where the numbers come from** when you hand it over: the game data the engine was fitted to and the kind of engine it
-  follows. Every number you invent must be plausible for that kind of engine.
+- **Say where the numbers come from** when you hand it over: the engine's published figures, or the kind of engine it
+  follows. Every number you have to estimate must be plausible for that engine.
 - **No recordings and no code from other mods** go into the project.
 - **English** everywhere: names, comments, docs.
 - **Keep the JSON valid.** Keys that start with `_` are comments. After every edit, parse the file (for example

@@ -16,7 +16,6 @@
 - **After a data change:** `python tools/tidy_data.py`, then `python tools/doc_tables.py` (the tables of the docs).
 - **Rules of the project:**
   - Everything is in English.
-  - The engines are GTA-style, not real products.
   - No code or recordings are taken from other mods.
   - The game thread must never wait on the audio thread.
   - Every game address is for `gta_sa.exe` 1.0 US.
