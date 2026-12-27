@@ -9,9 +9,11 @@
   cmake -S . -B build -A Win32
   cmake --build build --config Release
   ```
-- **Check offline:** `build/Release/RenewedEngineTest data <car> out full|city|idle|pops|lift|limit` writes a WAV and a CSV.
+- **Check offline:** `build/Release/RenewedEngineTest data <car> out full|city|drive|idle|pops|lift|limit` writes a WAV and a CSV
+  (`RE_PACK=Vanilla` for that pack).
   The last line must end with `finite`. You cannot hear the result, so ask a human to listen in game before you
   call a sound done.
+- **After a data change:** `python tools/tidy_data.py`, then `python tools/doc_tables.py` (the tables of the docs).
 - **Rules of the project:**
   - Everything is in English.
   - The engines are GTA-style, not real products.

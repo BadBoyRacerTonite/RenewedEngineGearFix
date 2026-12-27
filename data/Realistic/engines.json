@@ -2693,7 +2693,7 @@
   },
 
   "v12-diesel-tank": {
-    "name": "27 L twin-turbo diesel V12, tank",
+    "name": "46 L twin-turbo diesel V12, tank",
     "_cars": "rhino",
     "engineType": "diesel", "cylinders": 12, "exhaustBanks": [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
     "idleRpm": 700, "redlineRpm": 2600, "limiterRpm": 2700, "limiterType": "governor", "launchRpm": 1200,

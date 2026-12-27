@@ -11,8 +11,8 @@ before you call an engine done. Never claim that an engine "sounds right" from t
 - **GTA-style engines, not real ones.** An engine is written for the game's cars that use it. A real engine may be used
   as an example of what an engine *of that kind* is like (its layout, its rev range, its torque shape), but the entry
   is not named after a real product and does not claim to be one.
-- **Say where the numbers come from.** Every engine has its basis in `docs/ENGINES.md`: the game data it was fitted to and the kind of
-  engine it follows. Every number you invent must be plausible for that kind of engine.
+- **Say where the numbers come from** when you hand it over: the game data the engine was fitted to and the kind of engine it
+  follows. Every number you invent must be plausible for that kind of engine.
 - **No recordings and no code from other mods** go into the project.
 - **English** everywhere: names, comments, docs.
 - **Keep the JSON valid.** Keys that start with `_` are comments. After every edit, parse the file (for example
@@ -27,7 +27,7 @@ before you call an engine done. Never claim that an engine "sounds right" from t
 | `data/<pack>/engines.json` | the engine itself: one entry per engine id. There are two packs, `Realistic` and `Vanilla`: ask which one |
 | `data/<pack>/exhausts.json` | the exhaust lines; reuse one, or add one |
 | `data/<pack>/vehicles.json` | which game models use the engine, and each car's own changes |
-| `docs/ENGINES.md` | a row in the engine table and a short section on its basis |
+| `docs/ENGINES.md`, `docs/EXHAUSTS.md` | their tables are generated: run `python tools/doc_tables.py` after any change |
 | `docs/VEHICLES.md` | generated: run `python tools/vehicle_table.py <game folder>` after changing `vehicles.json` |
 
 Every field is described in [DATA_FORMAT.md](DATA_FORMAT.md). This guide says how to choose the values.
@@ -68,7 +68,9 @@ Realistic pack:
 
 ## 4. Fill in the engine
 
-Give the new entry an id in the form `<layout>-<kind>`, in lower case with dashes (`v6-van`, `i5-turbo-rally`). Then go
+Give the new entry an id in lower case with dashes. In Realistic: `real-<layout>-<litres>-<kind>` (`real-v6-3.9-van`), with
+`real-d-` for a diesel, `real-b-` for a bike and `real-s-` for a small machine. In Vanilla: `van-<family>-<layout>`
+(`van-sedan-v8`). In your own pack: as you like. Then go
 through the fields in this order.
 
 ### Identity and rev range
@@ -135,8 +137,15 @@ the engine you copied does.
 
 ### Mix
 
-`soundTone` balances the synth: `bright`, `roar`, `pulse`, `noise`, `gain`, `intake`, `lope`, `knock`
-(diesel), `turbo`. Copy the values of the engine you started from, then change one at a time by small steps (±20 %).
+Copy the values of the engine you started from, then change one at a time by small steps (±20 %). What works depends on the
+engine:
+
+- **Four-stroke petrol engines**: the sound comes from the geometry above and the exhaust line. To adjust it: `voice.level` and
+  `voice.idleLevel` (dB, the whole engine), `voice.full` and `voice.idle` (a tone curve), `detail` (small noises) and, in `soundTone`, `intake`, `lope`
+  and `turbo`. The other `soundTone` values are hardly heard on them.
+- **Diesels, rotary, two-strokes**: `soundTone`: `bright`, `roar`, `pulse`, `noise`, `gain`, `intake`, `idleGain`, `turbo` and
+  `knock` (diesel).
+
 `stockExhaust` names the exhaust line of the engine's cars.
 
 ## 5. The exhaust line
@@ -151,8 +160,8 @@ In the pack's `vehicles.json`, under `vehicles`, set `"engine": "<your id>"` for
 two cars with the same engine must not sound the same. Small changes are enough:
 - `lenScale` 0.9-1.1 (a longer car: a lower note);
 - `mufflerScale`;
-- `gainScale`;
-- a `soundTone` change.
+- its level: `voice.level` in its `set` (a four-stroke petrol engine), or `gainScale` in its `line` (the others);
+- a `soundTone` or `detail` change.
 
 Also give each car its own `transmission`, and its own `set` (`idleRpm`, `gears`, `finalDrive`) if it needs one. Map
 its tuning exhaust parts in `parts` if it can take any (see [EXHAUSTS.md](EXHAUSTS.md)).
@@ -166,7 +175,7 @@ car with the Sultan's handling unless told otherwise: give it the car's own with
 each car:
 
 ```
-export RE_CAR=5,160,15,3
+export RE_CAR=5,160,15,3     # RE_PACK=Vanilla for that pack
 build/Release/RenewedEngineTest data <car> out full
 build/Release/RenewedEngineTest data <car> out idle
 build/Release/RenewedEngineTest data <car> out lift
@@ -181,7 +190,7 @@ Read the last line of each run, and the lines above it:
 | the run ends with `finite` | always: otherwise the synth blew up; change the geometry back toward the engine you copied |
 | `peak` | under 0.9 |
 | `synth cost` | under ~8 % of a core (a V12 is the costliest at ~7 %) |
-| loudness (`rms` of `full`) | compare with `sultan` run the same way: everyday cars ~1 dB under it, trucks and supercars 0.5-1 dB over. Fix with the car's `gainScale` |
+| loudness (`rms` of `full`) | compare with `sultan` run the same way: everyday cars ~1 dB under it, trucks and supercars 0.5-1 dB over. Fix with `voice.level` (four-stroke petrol) or the car's `gainScale` (the others) |
 | `our up-shifts` vs `game's up-shifts` | close to each other: if ours are far off, change the gear ratios |
 | `idle` | the revs hold steady and the level is steady (no pumping); a big cam may lope |
 | `lift` | the revs fall to idle without stalling; a turbo engine fades out and does not come back louder |
@@ -194,15 +203,14 @@ engine shows steady firing harmonics that follow the revs.
 
 ## 8. Document it
 
-- `docs/ENGINES.md`: one row in the table (engine id, layout, estimated shape, vanilla sound bank, cars, status), and
-  a section with the basis and the game data. Mark its state `**to check in game**` until the human has listened to it.
-- `docs/VEHICLES.md`: regenerate it with `tools/vehicle_table.py`.
-- `docs/ROADMAP.md`: one line in the history.
+- `python tools/tidy_data.py`, then `python tools/doc_tables.py`: the tables of `docs/ENGINES.md` and `docs/EXHAUSTS.md`.
+- `python tools/vehicle_table.py <game folder>`: `docs/VEHICLES.md`.
+- `CHANGELOG.md`: one line, in words a player understands.
 
 ## 9. Hand over to the human
 
 Say which cars to try, and what to listen for: the idle, a full-throttle pull, a lift, the limiter, and the cockpit
-view. Copy the asi and `data/*.json` to the game's `scripts` folder (the json files go in `scripts/RenewedEngine/`).
+view. Copy the asi to the game's `scripts` folder and the pack's folder (`data/Realistic`, for example) to `scripts/RenewedEngine/`.
 `RenewedEngine.log` says which profile a car gets and names any id it could not find.
 
 ## Common mistakes
@@ -215,4 +223,4 @@ view. Copy the asi and `data/*.json` to the game's `scripts` folder (the json fi
 - `gears` without the `0` in second place.
 - Two cars with the same engine and no `line` of their own.
 - A `soundTone` changed by large steps: change it ±20 % at a time and measure again.
-- Editing `docs/VEHICLES.md` by hand: it is generated.
+- Editing the tables of `docs/` by hand: they are generated.

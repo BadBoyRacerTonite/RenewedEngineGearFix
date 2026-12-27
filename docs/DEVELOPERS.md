@@ -39,13 +39,19 @@ The code is in three folders: `core/` is the same on every platform (no game, Wi
 | `core/catalog.*` | loads a pack's `engines.json`, `exhausts.json` and `vehicles.json`, and merges them into one spec per car and exhaust part |
 | `core/audio.*` | the voices and their mix, the synth pool and background calibration |
 | `core/render.*` | placement, cabin mix, occlusion, tunnel, reverb, limiter |
-| `core/synth/` | the engine synth (`engine_synth.cpp`), the turbo (`turbo.cpp`), the car spec and a small JSON reader |
+| `core/synth/engine_synth.cpp` | the engine synth: exhaust and intake pipes, heat, afterfire, limiter, mix |
+| `core/synth/pipes.cpp` | the four-stroke petrol engines |
+| `core/synth/cylinders.cpp`, `chambers.cpp` | the diesels; the rotary and the two-strokes |
+| `core/synth/turbo.cpp` | the turbo |
+| `core/synth/car_spec.cpp`, `json.cpp` | the car spec and a small JSON reader |
 | `windows/main.cpp` | the ASI: hooks, the player's car, traffic selection, occlusion and tunnel probes, the ini |
 | `windows/audio_xaudio2.cpp` | the sound output: the XAudio2 thread and the build thread |
 | `windows/telemetry.*` | the telemetry panel |
 | `android/speedtest/` | an app that measures if a phone can run the simulation |
 | `tests/offline.cpp` | `RenewedEngineTest`: renders a car offline to WAV + CSV, no game needed |
-| `data/` | the engines, exhaust lines, vehicles, and the default ini |
+| `data/` | the two packs (engines, exhaust lines, vehicles) and the default ini |
+| `tools/tidy_data.py` | lays the packs' files out again after an edit |
+| `tools/doc_tables.py` | rebuilds the tables of `docs/ENGINES.md` and `docs/EXHAUSTS.md` from the packs |
 | `tools/vehicle_table.py` | rebuilds the vehicle table of `docs/VEHICLES.md` from the game's data files |
 
 ## Build
@@ -114,6 +120,9 @@ Environment variables:
 - `RE_AIR=<air C>,<humidity 0..1>,<rain 0..1>,<head wind m/s>` sets the weather.
 - `RE_WARM=0` starts with a cold engine and a cold line (`1`: hot, the default).
 - `RE_AFLOG=1` logs the pops to a CSV.
+- `RE_POPONLY=1`, with the `pops` scenario, renders the pops alone.
+- `RE_SR=24000` renders at the rate of the far traffic cars.
+- `RE_SEED=<n>` changes the random seed.
 
 ## Adding or changing an engine
 
@@ -121,11 +130,11 @@ The engines, exhaust lines and cars are data, not code:
 - **`data/Realistic/`, `data/Vanilla/`:** the two packs. Each is complete: a change to a car goes in both if both need it.
 - **`<pack>/engines.json`:** one entry per engine. It holds the cylinders and their layout, the rev range, the torque
   curve, the gears, the turbo hardware, the fuel system and the limiter type.
-- **`exhausts.json`** in each pack: its exhaust lines, pipe by pipe. The Vanilla ones are named after its engines (`v10-super-dual`).
+- **`<pack>/exhausts.json`:** its exhaust lines, pipe by pipe. The Vanilla ones are named after its engines (`v10-super-dual`).
 - **`<pack>/vehicles.json`:** each game model's engine, its own tuning, its transmission, and which tuning part selects
   which exhaust line.
 
-Every field is described in [DATA_FORMAT.md](DATA_FORMAT.md), and where each engine's numbers come from is
+Every field is described in [DATA_FORMAT.md](DATA_FORMAT.md), and where the engines' numbers come from is
 in [ENGINES.md](ENGINES.md). [AI_ENGINE_GUIDE.md](AI_ENGINE_GUIDE.md) walks through making one,
 with typical values and the offline checks; point an AI agent at it. Render the car with `RenewedEngineTest` before trying it in game.
 

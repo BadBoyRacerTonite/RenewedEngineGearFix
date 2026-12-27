@@ -16,6 +16,16 @@ game physics step (30-50 Hz)                          audio thread (XAudio2, 10 
 The car the player drives is synthesized (and the car they just left, while its engine runs), and so are the nearest
 traffic cars (see below). The others stay vanilla.
 
+## The packs (`core/catalog.cpp`)
+
+A pack is a folder with `engines.json`, `exhausts.json` and `vehicles.json`. `Pack=` in the ini names it; one that does not exist or
+lacks a file is replaced by `Realistic`. The catalog puts the three files together into one profile per car and exhaust line: the
+engine, the car's own changes, its stock line, then a tuning line. The ini can give a car another engine (`[Vehicles]`) or another
+number of gears (`[Gears]`): the ratios are then made from the ones it had.
+
+The cars are looked up by name in the running game (`CModelInfo::GetModelInfo`), not in `data\vehicles.ide`, so a car added by a
+mod is found too. The format is in [DATA_FORMAT.md](DATA_FORMAT.md).
+
 ## Traffic
 
 Most traffic never reaches the gearbox function. A car on its path with nobody touching it is "simple":
@@ -40,7 +50,7 @@ For a car somebody else drives:
   first ones within 45 m have the full synth; the others a light one, at half the sample rate and half the cost. The two
   cross in 0.15 s when a car comes near. The last third of the distance fades to nothing, and a car that loses its voice
   fades away. A car that already has one counts as 20 % nearer, so two cars at the same distance do not swap back and
-  forth; one hidden by the scenery counts as further. The game's engine
+  forth; one hidden by the scenery counts as 80 % further. The game's engine
   sound of a voiced car is muted, and comes back when it loses its voice;
 - when its engine is switched off, its revs run down and stop. It is dropped when it has not been seen for 1 s (deleted);
 - the budget: each voice costs about 5 % of a core on the audio thread, a light one half of that. Above 55 % the plugin
@@ -54,15 +64,15 @@ car with nobody at the wheel, with its voice, its gearbox and its tuned line. It
 
 Each voice has its own synth: two taxis need two synths, each with its own random seed so they do not sound exactly
 alike. Synths are built on the worker thread (30-80 ms); a car stays silent while its synth is built, then fades in.
-When a car goes away its synth goes back to a pool (10 kept) and the next car of the same profile takes it.
+When a car goes away its synth goes back to a pool (16 kept) and the next car of the same profile takes it.
 
 ## The synth (`core/synth`)
 
-`grw::EngineSynth` is the author's own physical engine model, taken from their driving simulator (the C++ version,
-which matches the web version line by line). No samples are used:
+`grw::EngineSynth` is the author's own physical engine model. It started in their driving simulator. No samples are used:
 
 - **Cylinders and combustion.** At each firing event (rpm / 120 × cylinders), a pressure pulse enters the primary pipe
-  of that cylinder. The pulse follows the firing order, the exhaust cam duration, the manifold pressure, the mixture
+  of that cylinder. The cylinders are simulated (see "The bench's pipes" and "Simulated cylinders" below); a drawn pulse, the
+  first version, is only kept as a reference to set their level. The pulse follows the firing order, the exhaust cam duration, the manifold pressure, the mixture
   and cylinder-to-cylinder spread. It also covers unsteady idle, the choppy idle of big cams or rotaries, diesel knock
   and variable cam timing.
 - **Waveguide exhaust and intake.** Pipes are pairs of delay lines with losses, joined by scattering junctions. Two-port
@@ -95,8 +105,8 @@ which matches the web version line by line). No samples are used:
   pulses.
   Above 50 m/s its noise levels off, and the eddies' blur has a ceiling: an engine on a small tip stays an engine, not a
   hiss.
-- **The bench's pipes** (`pipes.cpp`, every four-stroke petrol engine). A port of the sound core of the author's own engine bench, a web page. Each cylinder opens into its own runner; the runners meet in
-  collectors, then come the turbine or the catalytic converter, the line, a silencer of two chambers and the tail pipe.
+- **The bench's pipes** (`pipes.cpp`, every four-stroke petrol engine, bikes included). A port of the sound core of the author's
+  own engine bench, a web page. Each cylinder opens into its own runner; the runners meet in collectors, then come the turbine or the catalytic converter, the line, a silencer of two chambers and the tail pipe.
   What is heard is the change of the flow at the tip, the intake's flow, and the block. A compressor keeps an idle
   audible next to a full pull.
   - `EngineSynth::pipeSpec` describes each car in its terms: cams from their durations and lobe angle, runners, banks,
@@ -132,6 +142,9 @@ which matches the web version line by line). No samples are used:
   - *Two-stroke*: a crankcase with reeds, transfers and an exhaust port opened by the piston. The fresh charge pushes the
     burnt gas out, some follows it and comes back with the pipe's wave. A cylinder still full of burnt gas does not
     light. Off its power band (from the torque curve) it burns badly: set by hand, not a result of the pipe.
+- **The tone curve** (`voice`, optional). Seven octave bands from 100 Hz to 6.4 kHz and a level, one set at idle and one from
+  there up. The Vanilla pack uses it to bring each engine towards the tone of the car's original sound. Those sounds were only
+  measured: none is played.
 - **Uneven cylinders.** Each cylinder has its own strength and each burn differs from the last: 10 % and 4.5 % with a
   carburettor, 7.5 % and 3.5 % with single-point injection, 4 % and 2.2 % with one injector each. The differences put
   half orders between the firing ones: the burble of an old engine.
@@ -188,10 +201,10 @@ which matches the web version line by line). No samples are used:
   changes between a cold and a hot engine.
 - **Also modelled:** turbo (spool, whistle, wastegate, blow-off), gear whine and clunks, shift transients, fans, the
   timing drive and closed-throttle hiss.
-- **Level calibration.** When a profile is built, the synth runs full throttle at 3000, 4500 and 6000 rpm to set its
-  level. That takes about 70 ms per profile in 32-bit, on a worker thread, when you get into the car. The level is set on the
-  stock line; a tuning line (`acoustics.tunedLine` / `tunedTips`, a RenewedEngine addition to the synth) is fitted
-  afterwards, so a freer line is louder.
+- **Level calibration.** When a profile is built, the synth runs at full throttle at a few speeds to set its level: 55, 72 and 90 %
+  of the redline for the four-stroke petrol engines. That takes 30 to 80 ms per profile, on a worker thread, when you get into the
+  car. The car's power and silencers then make it louder or quieter than the others. A tuning line
+  (`acoustics.tunedLine` / `tunedTips`, a RenewedEngine addition to the synth) comes out louder than the stock one.
 
 ## The render (`core/render.cpp`)
 
@@ -205,7 +218,7 @@ client does:
   the front for a front engine; when the engine frame is behind the middle of the car (mid or rear engine: the Bullet,
   the Infernus, the Comet, a bus) it is on top of the engine. Each source gets a
   soft directivity and air absorption. Constant-power panning follows the camera's right axis, with an ear delay. The
-  level is 1 up to 6 m (chase camera) and 1/r beyond. A traffic car the scenery hides from the camera (the game's
+  level is 1 at 6 m (chase camera), up to +4 dB closer, and falls a little less than 1/r beyond. A traffic car the scenery hides from the camera (the game's
   line-of-sight test on buildings and the ground, a few times a second) is muffled: -16 dB, low-passed to ~350 Hz
   (a car in a tunnel under the camera). The game's own sounds of a hidden car (its horn, its siren, the engine of a
   car we do not voice) are lowered by 18 dB the same way (`[Traffic] OccludeGameSounds`). In a tunnel (a ceiling
@@ -295,7 +308,8 @@ intercooler (more cooling in the rain), the exhaust line (the spray from the whe
 
 A bang at the tip, or past the last muffler and catalytic converter, comes out as a flame: the audio thread counts
 them per voice, `AudioPush` hands them to the game thread, which plays the game's muzzle flash (`gunflash`) at the
-exhaust, as `Fx_c::TriggerGunshot` does without an entity, where the game's own exhaust smoke comes out
+exhaust, as `Fx_c::TriggerGunshot` does without an entity. The flash burns for 0.1 s and keeps reading the matrix it was given, so
+that matrix is moved along with the car and the flame stays on the pipe. It comes out where the game's own exhaust smoke comes out
 (`CVehicle::AddExhaustParticles` 0x6DE240: the model's exhaust dummy as it is, mirrored for a double exhaust, handling
 flag 0x2000), not where the sound is placed (`exhaustAt` moves only the sound).
 
@@ -326,22 +340,27 @@ the frame rate.
 | What | Address |
 |---|---|
 | `cTransmission::CalculateDriveAcceleration`, called by `CAutomobile::ProcessControl` and `CBike::ProcessControl` | 0x6D05E0, calls at 0x6B27F4 (cars) and 0x6BA63D (bikes, same arguments, the two wheel-speed pointers are null) |
-| `cTransmission::InitGearRatios` (speed bands: up at 66.7 %, down at 42 %) | 0x6D0460 |
+| `cTransmission::InitGearRatios` (speed bands: up at 66.7 %, down at 42 %; only used as a reference) | 0x6D0460 |
 | `CAESound::CalculateVolume`, called by `CAESoundManager::Service` | 0x4EFA10, call at 0x4F041A |
 | `CVehicle::GetReplacementUpgrade(slot)` (exhausts: slot 19) / `CVehicle::GetUpgrade(slot)` | 0x6D3A50 / 0x6D3650 |
 | `CModelInfo::ms_modelInfoPtrs` | 0xA9B0C8, read from the instruction at 0x403DA4: a limit adjuster may move it |
+| `CModelInfo::GetModelInfo(name, &id)` (a car's model id from its name) | 0x4C5940 |
 | `CPools::ms_pVehiclePool` (its size is read each time) | 0xB74494 |
 | Once per game tick, inside `CGame::Process` | call at 0x53BFC7 (to 0x46A000) |
 | `CGame::ShutDownForRestart` (new game, loading a save) | 0x53C550, calls at 0x748E04, 0x748E3E, 0x53C758 |
-| `gVehicleAudioSettings` (0x24 bytes per model from 400; +2 engine bank) | 0x860AF0 |
+| `gVehicleAudioSettings` (0x24 bytes per model from 400; +2 engine bank; read by `tools/vehicle_table.py` only) | 0x860AF0 |
 | `CVehicle`: audio entity, handling, driver, gas pedal, brake, gear, flags | +0x138, +0x384, +0x460, +0x49C, +0x4A0, +0x4B4, +0x428 (handbrake bit 0x20) |
 | `tHandlingData` → `cTransmission` (gears, count +0x4A, flags +0x4C, top speed +0x58) | +0x2C |
 | `CAEVehicleAudioEntity`: 12 engine sounds {index, CAESound*} | +0xE4 |
-| `CTimer::ms_fTimeStep` | 0xB7CB5C |
+| `FindPlayerVehicle` / the player's ped | 0x56E0D0 / 0xB7CD98 |
+| `CWorld::GetIsLineOfSightClear` (hidden cars, tunnels) | 0x56A490 |
+| `CTimer`: ms_fTimeStep, m_FrameCounter, m_snTimeInMilliseconds | 0xB7CB5C, 0xB7CB4C, 0xB7CB84 |
+| Game state (9 = playing), menu open, the two pause flags | 0xC8D4C0, 0xBA67A4, 0xB7CB48 and 0xB7CB49 |
+| Version check: 0x94BF there means 1.0 US | 0x82457C |
 | `CHud::Draw`, called by `Render2dStuff` | 0x58FAE0, call at 0x53E4FF |
 | `CWeather`: OldWeatherType, NewWeatherType (int16), InterpolationValue, Rain, Wind (float), WindDir (CVector) | 0xC81320, 0xC8131C, 0xC8130C, 0xC81324, 0xC812F0, 0xC813E0 |
 | `CClock`: hours, minutes | 0xB70153, 0xB70152 |
-| Effects: `FxManager_c` (g_fxMan) / `Fx_c` (g_fx); `FxRwMatrixCreate`, `FxRwMatrixDestroy`, `CreateFxSystem`; `Fx_c::CreateMatFromVec`; `FxSystem_c::CopyParentMatrix`, `PlayAndKill` | 0xA9AE80 / 0xA9AE00; 0x4A9440, 0x4A9460, 0x4A9BE0; 0x49E950; 0x4AA890, 0x4AA3D0 |
+| Effects: `FxManager_c` (g_fxMan) / `Fx_c` (g_fx); `FxManager_c::CreateFxSystem`; `Fx_c::CreateMatFromVec`; `FxSystem_c::PlayAndKill` | 0xA9AE80 / 0xA9AE00; 0x4A9BE0; 0x49E950; 0x4AA3D0 |
 | `CFont`: `PrintString`, `SetScale`, `SetColor`, `SetOrientation`, `SetFontStyle` / `CSprite2d::DrawRect` | 0x71A700, 0x719380, 0x719430, 0x719610, 0x719490 / 0x727B60 |
 | `TheCamera` (matrix +0x14; active cam +0x59; cams from +0x174, 0x238 each, mode +0xC) | 0xB6F028 |
 | `AEAudioHardware` (SFX volume +0x414, fader +0x418) | 0xB5F8B8 |
@@ -350,7 +369,7 @@ the frame rate.
 
 ## Changes to the synth
 
-The synth is the simulator's own model, kept as close to the original as possible. RenewedEngine adds only:
+The synth started as the simulator's own model. Besides the simulated cylinders and the bench's pipes above, RenewedEngine adds:
 
 - `acoustics.tunedLine` / `tunedTips`: a tuning line fitted after the level calibration (see above);
 - `soundTone.turbo`: a gain on the turbo whistle (big slow diesels need well under 1);

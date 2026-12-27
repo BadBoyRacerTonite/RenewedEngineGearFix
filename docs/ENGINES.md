@@ -1,377 +1,271 @@
 # Engines
 
-RenewedEngine uses **GTA-style engines**: each one is made for the cars of the game that share it. Real engines are
-only references for how an engine *of that layout and era* behaves: firing order, header layout, cams, turbo, rev
-range. No real engine is copied with its name and numbers.
+Each pack has its own engines, in `data/<pack>/engines.json`. The tables below are written from these files by
+`tools/doc_tables.py`. For the other way round, car by car, see [VEHICLES.md](VEHICLES.md).
 
-Cars that have the same engine in this list sound the same with the same exhaust. Their stock exhaust line and their
-tuning parts make the difference.
+The engines are **GTA-style**: a real engine is only a reference for how an engine of that kind is built. None is named after a
+real product.
 
-> **Since the two packs**, the engines below are the ones the packs were built from, no longer what each car uses. The
-> engines in use are in `data/Realistic/engines.json` and `data/Vanilla/engines.json`, car by car in
-> [VEHICLES.md](VEHICLES.md). The engines without `real-` or `van-` in their name come from here unchanged.
+Two cars with the same engine still differ: each has its own exhaust, gearbox and small changes in `vehicles.json`.
 
 ## Where the numbers come from
 
-Each engine starts from the **game's own data** for its cars:
+**In both packs**, `handling.cfg` decides the fuel: petrol or diesel. It also gives the car's top speed and acceleration. The
+torque curve sets how the revs climb and when the gears change. It only pushes the car with `[RealisticGearbox]`.
 
-- `handling.cfg`: mass, acceleration, top speed, number of gears, drive (F, R, 4) and engine type (P petrol,
-  D diesel, E electric);
-- the vanilla **engine sound bank** of each car (`gVehicleAudioSettings`, 0x860AF0 in the exe). Rockstar gave the
-  same bank to cars they meant to sound alike, and that grouping is the starting point of the list below;
-- the car's look and class (muscle car, 70s land yacht, rally sedan, supercar, truck...).
+**Realistic**: what would this car have in real life? Its engine follows the real car it looks like: bore, stroke, compression, peak
+torque, idle, redline, turbo or supercharger. When `handling.cfg` says diesel and the real car had none, it gets a diesel of
+the same period.
 
-Then the shape of the engine is estimated from a **real-world class of engine**, such as a "pushrod cross-plane V8 of
-the 70s" or a "2.0 L turbo flat-four rally engine". That gives the cylinder count, bore and stroke, firing order, header
-layout, cam timing, rev range and a plausible torque curve. The engine's real power does not matter in game, because
-the gearbox scales the push so the game's performance stays the same. The torque curve only shapes how the revs
-climb and where the shifts happen.
+**Vanilla** (work in progress):
 
-What each engine was estimated from is at the end of this page ("Basis of each engine").
+- the layout is the engine modelled in the game's car. When none is modelled, it follows the cars with the same original
+  sound;
+- the revs and the tone come from measurements of the original sounds. The `voice` of each engine holds that tone. The
+  original game has one sound for many cars, so the engines are named after these families (`van-sedan-v8`);
+- no petrol engine has a turbo;
+- no sample of the game is used.
 
-## The list
+## Realistic
 
-Cars: those that used the engine before the packs. Status: **done** = written.
+The engines without `real-` in their name were first written for the game's cars, before the packs. Their basis is
+[further down](#engines-written-for-the-games-cars).
 
-| Engine id | Layout | Estimated shape | Vanilla bank | Cars | Status |
+<!-- table: Realistic -->
+
+| Engine | What it is | Fuel | Idle | Redline | Cars |
 |---|---|---|---|---|---|
-| `i4-rally-turbo` | flat-4, turbo | 2.0 L, unequal-length headers (rumble), 7500 rpm, ~345 Nm from 4000 rpm | 87 | sultan | **done** |
-| `i4-compact` | inline-4 | 1.6 L economy, 6500 rpm, soft cams, small single pipe | 8, 142 | bravura, previon, cadrona, primo, rumpo | **done** |
-| `i4-sport` | inline-4 | 2.0 L high-revving, 4-2-1 headers, 8000 rpm, variable cam | 93, 8, 87 | blistac, club, flash, stratum | **done** |
-| `i4-turbo-sport` | inline-4, turbo | 2.0 L turbo, 7000 rpm, 4-1 manifold | 8 | uranus | **done** |
-| `rotary-turbo` | twin-rotor, twin turbo | 1.3 L rotary, 8000 rpm, the rotary's buzz and choppy idle, crackles on a lift | 8 | zr350 | **done** |
-| `i6-turbo-sport` | inline-6, twin turbo | 2.6-3.0 L, 3-1 x2 manifold, 7500 rpm | 8, 93 | elegy, jester | **done** |
-| `v6-turbo-sport` | V6, twin turbo | 3.0 L, 7000 rpm | 8, 38 | euros, alpha | **done** |
-| `i6-classic` | inline-6 | 4.0 L long-stroke, 4500 rpm, single pipe | 26, 95 | cabbie, manana, peren | **done** |
-| `i6-sedan` | inline-6 | 2.8 L smooth European six, 6500 rpm | 87 | sentinel, admiral, emperor | **done** |
-| `v6-sedan` | V6 | 3.3 L pushrod, 5500 rpm, quiet | 26, 8 | fortune, intruder, sunrise, vincent, willard, merit, nebula, solair | **done** |
-| `v8-sedan` | V8 | 4.6 L overhead-cam cross-plane, injection, 5800 rpm, cat + dual exhaust | 87 | copcarla, copcarsf, copcarvg, premier, taxi | **done** |
-| `v8-classic` | V8 | 6.6 L big-block, soft cam, carburettor, log manifolds, 4600 rpm, single exhaust | 17, 35, 93, 95, 87 | glendale, glenshit, oceanic, tornado, hermes, remingtn, broadway, esperant, majestic, tahoma, greenwoo, regina, romero, virgo, washing, elegant, stretch | **done** |
-| `v8-muscle` | V8 | 7.0 L big-block, long cam (lumpy idle), four-barrel, headers, 6200 rpm, dual exhaust | 46, 76, 95 | voodoo, stallion, sabre, buccanee, blade, clover, savanna, tampa, hustler, slamvan | **done** |
-| `v8-blown` | V8, supercharger | big-block with blower whine, open headers | 71, 76 | bloodra | **done** |
-| `v8-monster` | V8, supercharger, methanol | 9.0 L blown big-block, eight zoomies, ignition-cut limiter | 71 | monster, monstera, monsterb | **to check in game** |
-| `v8-hotrod-blown` | V8, supercharger | blown Hemi, eight zoomie pipes | 71 | hotknife | **done** |
-| `v8-sport` | V8 | 5.0-6.0 L modern, 6800 rpm | 38, 101, 93 | buffalo, phoenix, feltzer | **done** |
-| `v8-race` | V8 | oval-racing V8, open pipes, 8000 rpm | 38, 101 | hotring, hotrina, hotrinb | **done** |
-| `v8-truck` | V8 | 5.7 L truck V8, 5000 rpm, heavy flywheel | 99, 26, 137 | fbiranch, huntley, patriot, rancher, rnchlure, sandking, yosemite, burrito | **done** |
-| `v8-supercar` | V8 flat-plane, twin turbo | 3.0 L, one turbo per bank, 7800 rpm, high-pitched howl | 103 | turismo, supergt | **done** |
-| `v6-gt` | V6 60°, mid-engined | 3.5 L race V6, six velocity stacks, long headers, 8000 rpm | 17 | bullet | **done** |
-| `v10-sport` | V10 | 8.0 L big-bore pushrod V10, side pipes, 6000 rpm, hoarse bark | 103 | banshee | **done** |
-| `v12-supercar` | V12 | 5.7 L, four cams, individual throttles, 7500 rpm, smooth scream | 103, 38 | cheetah, infernus | **done** |
-| `v12-luxury` | V12 | 6.0 L, quiet, 6000 rpm | 87, 101 | stafford, windsor | **done** |
-| `flat6-sport` | flat-6 | 3.6 L air-cooled, rear-mounted, 7000 rpm, cooling fan whirr | 103 | comet | **done** |
-| `flat4-aircooled` | flat-4 | 1.6-2.0 L air-cooled, rattly, small single pipe | 76, 115, 142 | bfinject, bandito, camper | **done** |
-| `i4-diesel` | inline-4 diesel | 2.5 L turbodiesel, 4500 rpm, clatter | 8, 95, 26, 89 | mesa, bobcat, sadler, sadlshit, picador, walton | **done** |
-| `v8-turbodiesel` | V8 diesel | 6.0 L turbodiesel, 3500 rpm | 99, 137 | landstal, copcarru, ambulan | **done** |
-| `diesel-van` | inline-5 diesel | 2.8 L van diesel, 4200 rpm | 137, 142, 79 | pony, mule, boxville, boxburg, journey, newsvan, topfun, towtruck, utility, moonbeam, mrwhoop, hotdog | **done** |
-| `i6-diesel-truck` | inline-6 diesel | 12 L turbodiesel, 2200 rpm, exhaust brake | 84, 81, 33, 142 | linerun, rdtrain, petro, packer, flatbed, cement, trash, dft30, firetruk, firela, barracks, enforcer, securica, swatvan, fbitruck, dumper, benson, yankee, duneride, bus, coach | **done** |
-| `farm-diesel` | inline-3 diesel | 3.0 L slow farm diesel, 2400 rpm, loud tick-over | 89, 69 | tractor, dozer, combine | **done** |
-| `v12-diesel-tank` | V12 diesel | tank engine, 2600 rpm | 84 | rhino | **done** |
-| `small-petrol` | single / twin | small utility engine | 62, 127, 11 | kart, mower, sweeper, tug | **done** |
-| `i4-bike` | inline-4 bike | 600 cc sport, 13000 rpm | 125 | pcj600 | **done** |
-| `v4-bike` | V4 bike | 900 cc sport, uneven firing, 11000 rpm | 115 | fcr900 | **done** |
-| `i4-bike-400` | inline-4 bike | 400 cc, gear-driven cams, 14000 rpm | 125 | bf400 | **done** |
-| `i4-bike-aircooled` | inline-4 bike | 1000 cc air-cooled, two valves, 9000 rpm | 41 | copbike | **done** |
-| `2t-race-bike` | 2-stroke | 500 cc racing two-stroke, 12000 rpm | 125 | nrg500 | **done** |
-| `vtwin-cruiser` | V-twin | 1.6 L cruiser, potato-potato idle | 140, 41 | freeway, wayfarer | **done** |
-| `single-2t-scooter` | single 2-stroke | 50 cc scooter, buzz | 119 | faggio, pizzaboy | **done** |
-| `single-4t-dirt` | single 4-stroke | 400 cc dirt bike thump | 48 | sanchez, quad | **done** |
-| none | electric / toy | keeps the game's sound | | baggage, caddy, forklift, rcbandit, rctiger, rccam | |
+| `real-s-i3-0.7` | 0.7 inline-three, garden tractor | petrol | 1400 | 3700 | mower |
+| `real-i4-2.0-turbo-coupe` | 2.0 turbo inline-four, front-drive coupe | petrol | 800 | 7200 | uranus |
+| `real-i4-2.0-turbo-hatch` | 2.0 turbo inline-four with four throttles, rally hatch | petrol | 900 | 7500 | flash |
+| `real-i4-1.8-gti` | 1.8 inline-four, European hot hatch | petrol | 850 | 6500 | club |
+| `real-i4-1.6-sport` | 1.6 16-valve inline-four, light Japanese hatch | petrol | 800 | 7200 | blistac |
+| `real-i4-2.2-wagon` | 2.2 16-valve inline-four, Japanese wagon | petrol | 750 | 6500 | stratum |
+| `real-i4-2.5-pushrod` | 2.5 pushrod inline-four, American compact | petrol | 750 | 5200 | bravura |
+| `real-i4-1.8-twin-carb` | 1.8 12-valve inline-four, twin carburettors, Japanese coupe | petrol | 800 | 6500 | previon |
+| `real-i4-2.0-sedan` | 2.0 16-valve inline-four, Japanese sedan | petrol | 720 | 6200 | primo |
+| `real-i4-2.2-economy` | 2.2 inline-four, economy car | petrol | 780 | 5700 | manana |
+| `real-s-i4-1.3` | 1.3 governed inline-four, street sweeper | petrol | 850 | 3000 | sweeper |
+| `real-s-i4-2.3` | 2.3 governed inline-four, airport tug | petrol | 750 | 3200 | tug |
+| `i4-rally-turbo` | 2.0 turbo flat-four, rally | petrol | 850 | 7500 | sultan |
+| `flat4-aircooled` | 1.6-2.0 air-cooled flat-four | petrol | 850 | 4800 | bfinject, bandito, camper |
+| `real-v6-3.0-vtec` | 3.0 high-revving V6, Japanese mid-engined car | petrol | 800 | 8000 | infernus |
+| `real-f6-3.0-aircooled` | 3.0 air-cooled flat-six, German sports car | petrol | 900 | 6800 | comet |
+| `real-i6-3.0-twin-turbo` | 3.0 twin-turbo inline-six, Japanese coupe | petrol | 700 | 7000 | jester |
+| `real-v6-3.0-twin-turbo` | 3.0 twin-turbo V6, heavy grand tourer | petrol | 750 | 7000 | alpha |
+| `real-v6-3.1` | 3.1 60-degree V6, front-drive coupe and sedan | petrol | 700 | 5600 | cadrona, sunrise |
+| `real-v6-3.0-sedan` | 3.0 60-degree V6, family sedan | petrol | 680 | 5500 | intruder |
+| `real-v6-3.8` | 3.8 90-degree V6, large front-drive car | petrol | 650 | 5000 | fortune, nebula, solair |
+| `real-v6-3.8-coupe` | 3.8 90-degree V6 with a carburettor, coupe of the 80s | petrol | 650 | 4700 | majestic |
+| `real-v6-3.3` | 3.3 60-degree V6, front-drive sedan | petrol | 700 | 5500 | willard |
+| `real-v6-3.0-dohc` | 3.0 24-valve V6, Japanese executive sedan | petrol | 680 | 6700 | merit |
+| `real-v6-3.9-van` | 3.9 90-degree V6, van | petrol | 700 | 4800 | rumpo |
+| `real-v6-3.0-raid` | 3.0 V6, desert raid car | petrol | 950 | 6500 | sandking |
+| `real-i6-3.8-wagon` | 3.8 inline-six, wagon of the 60s | petrol | 550 | 4800 | peren |
+| `real-i6-4.1-cab` | 4.1 inline-six, cab | petrol | 550 | 4400 | cabbie |
+| `real-i6-4.2-dohc` | 4.2 long-stroke twin-cam inline-six, British roadster | petrol | 700 | 5600 | windsor |
+| `real-i6-3.4-sedan` | 3.4 inline-six, German sports sedan | petrol | 700 | 6300 | sentinel |
+| `real-i6-2.8-sedan` | 2.8 twin-cam inline-six, German sedan of the 70s | petrol | 750 | 6500 | admiral |
+| `real-i6-2.5-sedan` | 2.5 inline-six, compact German sedan | petrol | 750 | 6500 | vincent |
+| `i6-turbo-sport` | 2.6 twin-turbo inline-six, GT coupe | petrol | 850 | 7500 | elegy |
+| `v6-turbo-sport` | 3.0 twin-turbo V6, sport coupe | petrol | 800 | 7000 | euros |
+| `real-v8-4.2-flathead` | 4.2 side-valve V8 of the late 40s | petrol | 550 | 3900 | hermes |
+| `real-v8-5.7-flathead` | 5.7 side-valve luxury V8 of the 40s | petrol | 480 | 3700 | broadway |
+| `real-v8-3.6-flathead-rod` | 3.6 side-valve V8, hot rod | petrol | 650 | 4700 | hustler |
+| `real-v8-4.6-smallblock` | 4.6 small-block V8 of the late 50s | petrol | 600 | 5000 | oceanic, tornado, blade |
+| `real-v8-5.7-w` | 5.7 big-block V8 with angled heads, about 1960 | petrol | 650 | 5200 | voodoo |
+| `real-v8-5.4` | 5.4 small-block V8 of the mid 60s | petrol | 650 | 5400 | savanna |
+| `real-v8-5.9-bigblock` | 5.9 big-block V8 of the early 60s | petrol | 580 | 4900 | glendale, glenshit |
+| `real-v8-7.0-stock` | 7.0 big-block V8, open pipes, demolition car | petrol | 800 | 5800 | bloodra |
+| `real-v8-5.7-rocket` | 5.7 V8 of the late 60s, mid-size coupe | petrol | 680 | 5200 | clover |
+| `real-v8-7.5-rocket` | 7.5 long-stroke big-block V8, muscle car | petrol | 750 | 5500 | sabre |
+| `real-v8-6.5` | 6.5 big-block V8, pony car | petrol | 780 | 5800 | stallion |
+| `real-v8-5.6` | 5.6 high-winding small-block V8, compact muscle car | petrol | 800 | 6000 | tampa |
+| `real-v8-5.7-coupe` | 5.7 small-block V8, personal coupe of the 70s | petrol | 620 | 5000 | buccanee |
+| `real-v8-6.6-pony` | 6.6 V8, wide pony car of the late 70s | petrol | 720 | 5200 | phoenix |
+| `real-v8-5.7-tpi` | 5.7 V8 with long intake runners, pony car of the 80s | petrol | 700 | 5400 | buffalo |
+| `real-v8-5.7-sedan` | 5.7 V8 of the early 90s, large sedan and police car | petrol | 650 | 5600 | copcarla, copcarsf, copcarvg, premier, elegant |
+| `real-v8-5.0-taxi` | 5.0 V8, large sedan, tired | petrol | 620 | 4900 | taxi, tahoma |
+| `real-v8-5.0-wagon` | 5.0 low-revving V8, wagon and hearse | petrol | 560 | 4200 | regina, romero |
+| `real-v8-5.2` | 5.2 V8, sedan and van | petrol | 650 | 4500 | greenwoo, burrito |
+| `real-v8-8.2-luxury` | 8.2 V8, huge coupe of the 70s | petrol | 580 | 4300 | esperant |
+| `real-v8-7.5-luxury` | 7.5 V8, luxury coupe of the 70s | petrol | 580 | 4500 | remingtn |
+| `real-v8-6.6-luxury` | 6.6 V8, personal luxury coupe of the 70s | petrol | 580 | 4400 | virgo |
+| `real-v8-5.0-luxury` | 5.0 V8, luxury sedan of the 80s | petrol | 650 | 4800 | washing |
+| `real-v8-4.6-ohc` | 4.6 overhead-cam V8, limousine | petrol | 620 | 5400 | stretch |
+| `real-v8-7.4-truck` | 7.4 big-block V8, heavy pickup | petrol | 620 | 4400 | yosemite |
+| `real-v8-5.7-custom` | 5.7 V8, custom pickup with headers | petrol | 750 | 5600 | slamvan |
+| `real-v8-8.8-rally` | 8.8 petrol truck V8, tuned for the desert | petrol | 650 | 4200 | duneride |
+| `real-v8-3.9-offroad` | 3.9 aluminium V8, luxury off-roader | petrol | 700 | 5400 | huntley |
+| `real-v8-3.8-roadster` | 3.8 overhead-cam V8, European roadster | petrol | 700 | 6000 | feltzer |
+| `real-v8-4.5-dohc` | 4.5 twin-cam V8, Japanese luxury sedan | petrol | 680 | 6900 | emperor |
+| `real-v8-6.75-luxury` | 6.75 V8, hand-built British limousine, whisper quiet | petrol | 560 | 4500 | stafford |
+| `real-v8-2.9-twin-turbo` | 2.9 twin-turbo V8 with a flat crank, Italian supercar | petrol | 1000 | 7750 | turismo |
+| `real-v8-4.0-twin-turbo` | 4.0 twin-turbo V8, Japanese endurance car | petrol | 800 | 6800 | supergt |
+| `real-v8-5.4-supercharged` | 5.4 supercharged V8, American supercar | petrol | 850 | 6800 | bullet |
+| `v8-hotrod-blown` | 6.4 supercharged Hemi V8, hot rod, zoomie headers | petrol | 1000 | 6600 | hotknife |
+| `v8-monster` | 9.0 supercharged methanol big-block V8, monster truck | petrol | 1300 | 6800 | monster, monstera, monsterb |
+| `v8-race` | 5.9 V8, oval racer | petrol | 1100 | 8500 | hotring, hotrina, hotrinb |
+| `v8-truck` | 5.7 V8, pickup and 4x4 | petrol | 650 | 5000 | fbiranch, patriot, rancher, rnchlure |
+| `v10-sport` | 8.0 V10, big-bore sports car | petrol | 750 | 6000 | banshee |
+| `real-f12-4.9` | 4.9 flat-twelve, Italian supercar | petrol | 900 | 6800 | cheetah |
+| `rotary-turbo` | 1.3 twin-rotor rotary, sequential twin turbo | petrol | 1000 | 8000 | zr350 |
+| `real-d-i4-2.1-turbo` | 2.1 turbo-diesel inline-four, off-roader | diesel | 780 | 4300 | landstal |
+| `real-d-i4-2.4` | 2.4 diesel inline-four, small off-roader | diesel | 720 | 4200 | mesa |
+| `real-d-i4-2.4-pickup` | 2.4 diesel inline-four, compact pickup | diesel | 750 | 4500 | bobcat |
+| `real-d-i4-2.5-di` | 2.5 direct-injection diesel inline-four, ice-cream van | diesel | 780 | 4300 | mrwhoop |
+| `real-d-i4-3.6` | 3.6 diesel inline-four, light truck | diesel | 680 | 3700 | mule |
+| `real-d-i4-3.9` | 3.9 diesel inline-four, old pickup | diesel | 620 | 3100 | walton |
+| `real-d-i4-4.2-tractor` | 4.2 diesel inline-four, tractor | diesel | 600 | 2400 | tractor |
+| `real-d-v6-4.3` | 4.3 diesel V6, minivan | diesel | 680 | 3900 | moonbeam |
+| `real-d-i6-3.2` | 3.2 diesel inline-six, pickup | diesel | 680 | 4000 | sadler, sadlshit |
+| `real-d-i6-5.9-turbo` | 5.9 turbo-diesel inline-six, armoured van | diesel | 750 | 2800 | securica, fbitruck |
+| `real-d-i6-7.5` | 7.5 diesel inline-six, cab-over truck | diesel | 600 | 3000 | dft30 |
+| `real-d-i6-7.6-turbo` | 7.6 turbo-diesel inline-six, medium truck | diesel | 650 | 2700 | cement, yankee, combine |
+| `real-d-i6-11-turbo` | 11.0 turbo-diesel inline-six, tanker truck | diesel | 600 | 2100 | petro |
+| `real-d-i6-14-turbo` | 14.0 turbo-diesel inline-six, long-nose truck | diesel | 600 | 2200 | linerun, rdtrain, flatbed |
+| `real-d-i6-14` | 14.0 naturally aspirated diesel inline-six, army truck | diesel | 620 | 2250 | barracks |
+| `real-d-i6-14.6-turbo` | 14.6 turbo-diesel inline-six, car carrier and wheel dozer | diesel | 600 | 2150 | packer, dozer |
+| `real-d-v8-7.3` | 7.3 naturally aspirated diesel V8, van | diesel | 680 | 3500 | ambulan, pony, newsvan, topfun, hotdog |
+| `real-d-v8-6.2` | 6.2 naturally aspirated diesel V8, step van and tow truck | diesel | 650 | 3700 | copcarru, boxville, boxburg, journey, towtruck |
+| `real-d-v8-6.5-turbo` | 6.5 turbo-diesel V8, work truck | diesel | 680 | 3600 | utility |
+| `real-d-v8-5.7` | 5.7 diesel V8 made from a petrol one, car pickup | diesel | 650 | 3700 | picador |
+| `real-d-v8-8.3` | 8.3 diesel V8, armoured carrier | diesel | 650 | 3500 | swatvan |
+| `real-d-v8-10.4` | 10.4 diesel V8, heavy city truck | diesel | 620 | 2950 | trash, enforcer, benson |
+| `real-d-v12-27` | 27.0 turbo-diesel V12, mining truck | diesel | 650 | 2150 | dumper |
+| `real-d-2t-v6-9.0` | 9.0 two-stroke diesel V6, blower and turbo, coach | diesel | 550 | 2250 | coach |
+| `v12-diesel-tank` | 46 L twin-turbo diesel V12, tank | diesel | 700 | 2600 | rhino |
+| `real-d-2t-v8-9.3` | 9.3 two-stroke diesel V8 with a blower, coach of the 70s | diesel | 500 | 2250 | bus |
+| `real-d-2t-v8-12` | 12.1 two-stroke diesel V8, blower and turbo, fire engine | diesel | 600 | 2300 | firetruk, firela |
+| `real-b-2t-100` | 100 cc two-stroke single, racing kart | petrol | 2600 | 11500 | kart |
+| `real-b-2t-250` | 250 cc two-stroke single, trail bike | petrol | 1500 | 8800 | sanchez |
+| `real-b-4t-125` | 125 cc four-stroke single, small quad | petrol | 1500 | 8500 | quad |
+| `single-2t-scooter` | 50 cc single-cylinder two-stroke, scooter | petrol | 2000 | 8500 | faggio, pizzaboy |
+| `real-b-v2-1200` | 1.2 V-twin of the 50s, chopper | petrol | 800 | 5200 | freeway |
+| `real-b-v2-1340` | 1.3 V-twin, touring bike | petrol | 900 | 5400 | wayfarer |
+| `real-b-i4-900` | 0.9 inline-four, light sports bike | petrol | 1200 | 11200 | fcr900 |
+| `real-b-i4-1000-air` | 1.0 air-cooled inline-four, police bike | petrol | 1050 | 9000 | copbike |
+| `i4-bike` | 600 cc inline-four, sport bike | petrol | 1300 | 13000 | pcj600 |
+| `i4-bike-400` | 400 cc inline-four, small sport bike | petrol | 1300 | 14000 | bf400 |
+| `2t-race-bike` | 500 cc two-stroke V4, Grand Prix bike | petrol | 1900 | 12500 | nrg500 |
 
+<!-- end -->
+
+## Vanilla
+
+<!-- table: Vanilla -->
+
+| Engine | What it is | Fuel | Idle | Redline | Cars |
+|---|---|---|---|---|---|
+| `small-petrol` | small utility petrol engine, 462 cc | petrol | 1200 | 4500 | kart, mower |
+| `van-compact-i4` | inline-four, compact family, 1.6 L | petrol | 750 | 5400 | bravura, previon, uranus, elegy |
+| `van-worn-i4` | inline-four, worn family, 1.6 L | petrol | 600 | 3200 | manana, peren |
+| `van-hotrod-f4` | flat-four, hotrod family, 1.6 L | petrol | 800 | 4600 | bfinject |
+| `van-worn-diesel-f4` | flat-four, worn diesel family, 1.6 L | petrol | 800 | 4600 | camper |
+| `van-offroad-i4` | inline-four, offroad family, 1.6 L | petrol | 650 | 4500 | fbiranch, rancher, rnchlure |
+| `van-coupe-i4` | inline-four, coupe family, 2.0 L | petrol | 700 | 5300 | blistac, flash, jester |
+| `van-super-i4` | inline-four, super family, 2.0 L | petrol | 900 | 7300 | supergt |
+| `van-family-i4` | inline-four, family family, 1.6 L | petrol | 600 | 3600 | intruder, sunrise, vincent |
+| `van-sedan-i4` | inline-four, sedan family, 2.0 L | petrol | 750 | 6600 | sultan, stratum, stafford |
+| `van-race-i4` | inline-four, race family, 2.0 L | petrol | 800 | 4800 | phoenix |
+| `van-super-v6` | V6, super family, 3.5 L | petrol | 900 | 7300 | turismo |
+| `van-old-v6` | V6, old family, 3.5 L | petrol | 650 | 4700 | bullet |
+| `van-sport-v8` | V8, sport family, 5.7 L | petrol | 800 | 6000 | alpha, buffalo, hotring, hotrina, infernus |
+| `van-sedan-v8` | V8, sedan family, 4.6 L | petrol | 750 | 5300 | sentinel, admiral, emperor, copcarla, copcarsf, copcarvg, premier, taxi, elegant, stretch |
+| `van-muscle-v8` | V8, muscle family, 7.0 L | petrol | 650 | 3300 | voodoo, stallion, sabre, buccanee, blade, clover, savanna |
+| `van-coupe-v8` | V8, coupe family, 4.6 L | petrol | 700 | 5300 | club, esperant, majestic, tahoma, feltzer |
+| `van-worn-v8` | V8, worn family, 6.6 L | petrol | 600 | 3200 | greenwoo, regina, romero, virgo, washing, tampa |
+| `van-super-v8` | V8, super family, 5.7 L | petrol | 900 | 7300 | banshee, comet |
+| `van-hotrod-blown` | blown V8, hotrod family, 6.4 L | petrol | 850 | 5200 | hotknife |
+| `van-family-v8` | V8, family family, 6.6 L | petrol | 600 | 3600 | cabbie, fortune, willard, yosemite |
+| `van-work-petrol-v8` | V8, worn diesel family, petrol, 5.7 L | petrol | 650 | 3600 | rumpo |
+| `van-monster-v8` | V8, monster family, 7.0 L | petrol | 700 | 4000 | bloodra, monster, monstera, monsterb |
+| `van-compact-v8` | V8, compact family, 4.6 L | petrol | 750 | 5400 | cadrona, primo, zr350, euros, merit, nebula, solair |
+| `van-old-v8` | V8, old family, 6.6 L | petrol | 650 | 4700 | glendale, glenshit, oceanic, tornado |
+| `van-offroad-v8` | V8, offroad family, 5.7 L | petrol | 650 | 4500 | huntley, patriot, sandking |
+| `van-cruiser-v8` | V8, cruiser family, 6.6 L | petrol | 550 | 3100 | hermes, remingtn, broadway |
+| `van-van-petrol-v8` | V8, van family, petrol, 5.7 L | petrol | 650 | 4000 | burrito |
+| `van-race-v8` | V8, race family, 5.7 L | petrol | 800 | 4800 | hotrinb, windsor |
+| `van-hotrod-v8` | V8, hotrod family, 7.0 L | petrol | 750 | 4900 | hustler, slamvan |
+| `van-buggy-v8` | V8, buggy family, 5.7 L | petrol | 900 | 6000 | bandito |
+| `van-heavy-petrol-v8` | V8, heavy family, petrol, 5.7 L | petrol | 650 | 3600 | duneride |
+| `van-tug-v8` | V8, tug family, 6.6 L | petrol | 600 | 3000 | sweeper, tug |
+| `van-super-v10` | V10, super family, 8.0 L | petrol | 900 | 7300 | cheetah |
+| `van-farm-i3` | inline-three diesel, farm family, 3.0 L | diesel | 600 | 2600 | tractor, dozer |
+| `van-van-i4` | inline-four, van family, 2.5 L | diesel | 650 | 4000 | ambulan, pony, topfun, utility |
+| `van-worn-diesel-i4` | inline-four, worn family, diesel, 2.5 L | diesel | 650 | 3200 | bobcat, sadler, sadlshit |
+| `van-heavy-i4` | inline-four, heavy family, 2.5 L | diesel | 600 | 3000 | enforcer, fbitruck |
+| `van-farm-i4` | inline-four, farm family, 2.5 L | diesel | 650 | 3000 | walton |
+| `van-compact-diesel-i4` | inline-four, compact family, diesel, 2.5 L | diesel | 750 | 4300 | mesa |
+| `van-offroad-diesel-i4` | inline-four, offroad family, diesel, 2.5 L | diesel | 650 | 4300 | copcarru |
+| `van-coach-i6` | inline-six, coach family, 11.9 L | diesel | 550 | 2600 | dft30, bus, coach |
+| `van-combine-i6` | inline-six, combine family, 11.9 L | diesel | 550 | 2600 | combine |
+| `van-offroad-diesel-v8` | V8, offroad family, diesel, 6.5 L | diesel | 650 | 3800 | landstal |
+| `van-big-rig-v8` | V8, big rig family, 14.7 L | diesel | 550 | 2400 | linerun, rdtrain, petro, packer, cement, firetruk, firela, dumper, benson, rhino |
+| `van-heavy-v8` | V8, heavy family, 9.8 L | diesel | 600 | 3000 | flatbed, trash, barracks, swatvan |
+| `van-van-v8` | V8, van family, 6.5 L | diesel | 650 | 4000 | mule, boxburg, journey, newsvan, towtruck, securica |
+| `van-worn-diesel-v8` | V8, worn diesel family, 6.5 L | diesel | 650 | 3200 | boxville, moonbeam, mrwhoop, hotdog, yankee |
+| `van-family-diesel-v8` | V8, family family, diesel, 6.5 L | diesel | 650 | 3600 | picador |
+| `van-scooter-1` | scooter single, scooter family, 49 cc | petrol | 2000 | 8500 | faggio, pizzaboy |
+| `van-dirt-1` | single, dirt family, 400 cc | petrol | 1400 | 7600 | sanchez, quad |
+| `van-bike-chopper-v2` | V-twin, bike chopper family, 1.6 L | petrol | 800 | 4600 | freeway |
+| `van-bike-i3` | inline-three, bike family, 748 cc | petrol | 1200 | 8800 | pcj600 |
+| `van-bike-fcr-v4` | V4, bike fcr family, 895 cc | petrol | 1200 | 9000 | fcr900 |
+| `van-bike-v4` | V4, bike family, 895 cc | petrol | 1300 | 9500 | nrg500 |
+| `van-bike-road-i4` | inline-four, bike road family, 1.0 L | petrol | 1000 | 6400 | copbike, wayfarer |
+| `van-bike-i4` | inline-four, bike family, 400 cc | petrol | 1200 | 10500 | bf400 |
+
+<!-- end -->
+
+These vehicles keep the game's sound in both packs: baggage, caddy and forklift (electric), rcbandit, rctiger and rccam (toys).
 Boats, planes, helicopters and trains are not in the scope of the mod.
 
-## Synth limits to keep in mind
+## How the layouts are written
 
-The synth has these manifold layouts: `4-2-1`, `4-1`, `4-1-turbo`, `3-1x2`, `3-1x2-turbo`, `rotary-turbo`. Each
-firing event goes down the primary pipe of its cylinder, and `exhaustBanks` (in firing order) says which bank
-collector the pipe joins.
+The synth has these manifold layouts: `4-2-1`, `4-1`, `4-1-turbo`, `3-1x2`, `3-1x2-turbo`, `rotary-turbo`, `zoomies` and
+`chambers`. Each cylinder fires into its own pipe, and `exhaustBanks` (in firing order) says which bank's collector that pipe
+joins.
 
-- **Cross-plane V8:** `3-1x2` with 8 cylinders, firing 1-8-4-3-6-5-7-2 and banks `[0, 1, 1, 0, 1, 0, 0, 1]`. Each bank
-  gets its pulses at uneven intervals (90°, 180°, 270°), and that unevenness makes the V8 burble. No new layout was
-  needed.
-- **Flat-plane V8, V10, V12, flat-6:** the same mechanism. A flat-plane V8, a V10, a V12 and a flat-six alternate
-  the banks evenly (`[0, 1, 0, 1, ...]`), so each bank gets even pulses: a howl or a scream instead of a burble.
-- **Twin turbo:** `3-1x2-turbo` puts one turbo on each bank, with `turboParallel: true`.
-- **Air-cooled fan:** `acoustics.fan {ratio, blades}` (its whirr follows the revs) and `soundTone.elecFan: 0`.
-- **Supercharger:** `acoustics.blower {ratio, lobes, gain}`, a RenewedEngine addition: a whine locked to the crank
-  (ratio × lobes per turn), louder with the revs and the load, and the rush of the air. The torque curve carries the
-  boost (a blower has no lag).
-- **Two-stroke:** `engineType: "2-stroke"`, a RenewedEngine addition: one firing per turn, no valve tick, and at
-  light load it misses every other turn at random ("four-stroking"), the rattle of a two-stroke off the throttle.
-- **Uneven firing:** `acoustics.fireAt` (degrees in the cycle, one per cylinder in firing order), a RenewedEngine
-  addition: a 45-degree V-twin fires at 0 and 315 degrees, the "potato-potato".
-- **Still to write in the synth:** a diesel exhaust brake.
+- **Cross-plane V8** (most of them): `3-1x2` with 8 cylinders, firing 1-8-4-3-6-5-7-2 and banks `[0, 1, 1, 0, 1, 0, 0, 1]`. Each
+  bank gets its pulses at uneven intervals (90, 180 and 270 degrees): this is the V8 burble.
+- **Flat-plane V8, V10, V12, flat-six**: the banks alternate evenly (`[0, 1, 0, 1, ...]`). Each bank gets even pulses: a howl
+  instead of a burble.
+- **Twin turbo**: `3-1x2-turbo` puts one turbo on each bank, with `turboParallel: true`.
+- **Air-cooled**: `acoustics.fan {ratio, blades}`, whose whirr follows the revs, and `soundTone.elecFan: 0`.
+- **Supercharger**: `acoustics.blower {ratio, lobes, gain}`. The torque curve carries the boost: a blower has no lag.
+- **Two-stroke**: `engineType: "2-stroke"`, one firing per turn, with the `chambers` layout for expansion chambers.
+- **Two-stroke diesel**: `engineType: "diesel"` with twice its cylinders, since it fires at every turn.
+- **Uneven firing**: `acoustics.fireAt`, in degrees. A 45-degree V-twin fires at 0 and 315: the "potato-potato".
+- **Open pipes**: `zoomies`, one pipe per cylinder, no line and no muffler.
 
-## Done engines in detail
+## Engines written for the game's cars
 
-### `i4-rally-turbo` (Sultan)
+These came first. They follow the game's own data and a class of real engines, not one real car.
 
-- Game data: SULTAN handling, 1400 kg, acceleration 28 (among the quickest four-doors), AWD, 5 gears, petrol, top
-  speed 169 km/h in game.
-- Shape: 2.0 L turbo flat-four (90 x 79 mm), firing 1-3-2-4, unequal-length headers into one turbo (the rumble).
-  Redline 7500 rpm, cut at 7600. Boost from 2500 rpm, full at 3900 rpm, 1.0 bar.
-- Torque: 345 Nm from 4000 to 4500 rpm, 212 Nm at 7500 rpm.
-- Gearbox: 5 speeds, 3.15 / 2.05 / 1.48 / 1.12 / 0.86, final drive 4.11. In game, the final drive is scaled so that
-  5th gear reaches the limiter just under the car's top speed.
+- `i4-rally-turbo` (Sultan): 1400 kg, acceleration 28, four-wheel drive. A 2.0 L turbo flat-four of a late 90s rally car, with
+  unequal-length headers into one turbo: the rumble. Boost from 2500 rpm, no relief valve: it flutters.
+- `rotary-turbo` (ZR-350): a 90s twin-rotor with two sequential turbos. A choppy idle, a smooth buzz up to 8000 rpm, the second
+  turbo above 4500 rpm. It keeps fuel on the overrun and a third of its faces misfire: it crackles on a lift.
+- `i6-turbo-sport` (Elegy): a 90s Japanese twin-turbo straight-six, three cylinders per turbo. A smooth howl to 7500 rpm and a
+  flutter on a lift.
+- `v6-turbo-sport` (Euros): a 90s 60-degree V6, one turbo per bank. A hard growl to 7000 rpm.
+- `flat4-aircooled` (BF Injection, Bandito, Camper): an air-cooled boxer at the back, with a belt-driven fan. The two buggies have
+  an open stinger.
+- `v8-truck` (Rancher, Patriot, FBI Rancher): a truck small-block with cast log manifolds, a mild cam, a heavy flywheel and a long
+  single pipe. A low rumble that never screams.
+- `v8-race` (the Hotrings): a 5.9 L oval-track small-block, equal-length headers into side pipes with no muffler, 8500 rpm. The
+  three cars differ by their pipes.
+- `v8-monster` (the Monsters): 9.0 L on methanol, a big Roots blower under a scoop, a long race cam, a lumpy 1300 rpm idle, eight open
+  zoomies pointing up, a two-speed automatic, and an ignition-cut limiter that sends raw fuel into the pipes.
+- `v8-hotrod-blown` (Hotknife): a blown 6.4 L Hemi in the open, a long cam and four short chrome pipes on each side. No
+  collector and no muffler: every pulse comes out on its own, and is heard from the sides (`exhaustAt`).
+- `v10-sport` (Banshee): a 90s 8.0 L pushrod V10 in a roadster, huge torque low down, 6000 rpm, short side pipes. A hoarse, uneven
+  bark.
+- `v12-diesel-tank` (Rhino): a 46 L tank diesel with two turbos, 2600 rpm, a short pipe into an armoured grille.
+- `i4-bike` (PCJ-600) and `i4-bike-400` (BF-400): 90s sport fours. The small one has gear-driven camshafts and screams to 14000 rpm.
+- `2t-race-bike` (NRG-500): a Grand Prix two-stroke V4. Its four cylinders fire within 94 degrees of each turn, as the "big bang"
+  engines did, into four expansion chambers.
+- `single-2t-scooter` (Faggio, Pizzaboy): 50 cc with a belt CVT: a "ring-ding" that holds its note while the scooter gathers
+  speed.
 
-### `v8-classic` (70s full-size cars)
-
-- Game data: Glendale, Tornado, Broadway, Oceanic, Washington...: 1600-2200 kg, acceleration 16-23, RWD, 4-5 gears,
-  top speed 150-180 in the file.
-- Shape: 6.6 L big-block pushrod V8 (105 x 95 mm), cross-plane, soft cam (252° / 248°), four-barrel carburettor,
-  short cast-iron log manifolds into 1.1 m head pipes, single exhaust with a big round muffler and a long tailpipe.
-  Idle 600 rpm, redline 4600 rpm.
-- Torque: 500-520 Nm from 2000 to 3000 rpm, nothing left above 4500 rpm.
-- Gearbox: 4 speeds, 2.48 / 1.48 / 1.0 / 0.75, final drive 2.93.
-
-### `v8-muscle` (muscle cars, hot rods, the Slamvan)
-
-- Game data: Sabre, Stallion, Buccaneer, Blade, Voodoo...: 1500-1800 kg, acceleration 23-24 (the quickest of the
-  American cars), RWD, 4 gears.
-- Shape: 7.0 L big-block (107 x 97 mm), cross-plane, long cam (284° / 280°, lumpy idle), four-barrel carburettor,
-  0.8 m tube headers, dual exhaust with small turbo-style mufflers. Idle 850 rpm, redline 6200 rpm.
-- Torque: 640 Nm at 4000 rpm.
-- Gearbox: 4 speeds, 2.52 / 1.88 / 1.46 / 1.0, final drive 3.73.
-
-### `v8-sedan` (police cruisers, Premier, Taxi)
-
-- Game data: the three police cars, Premier, Taxi: 1450-1600 kg, acceleration 19-25, 5 gears, top speed 180-200 in
-  the file.
-- Shape: 4.6 L overhead-cam V8 (90 x 90 mm), cross-plane, mild cam, fuel injection, cast manifolds, catalytic
-  converter, resonator and muffler, twin tips. Idle 650 rpm, redline 5800 rpm.
-- Torque: 405 Nm at 3500 rpm.
-- Gearbox: 4 speeds, 2.84 / 1.55 / 1.0 / 0.70, final drive 3.27.
-
-## Per car (V8s)
-
-Each car changes its engine's stock line and gearbox in `vehicles.json`. In short:
-
-| Engine | Gearbox | Cars that stand out |
-|---|---|---|
-| `v8-sedan` | 4-speed torque converter with lock-up in top | police: sporty shifts that hold the gears, shorter final drive, freer muffler; Vegas police: single tip; Taxi and Premier: muffled, calm, the taxi short-shifts and locks up from 3rd |
-| `v8-classic` | lazy torque converter without lock-up, 3-speed on the 70s cars; lock-up on the later Greenwood, Washington, Elegant, Stretch | Oceanic, Romero, Stretch: long pipes, big mufflers, darker; Glendale (damaged): holed muffler, raspy, pops, slipping box; Hermes: 50s, softest; lowriders: shorter lines, lumpier idle |
-| `v8-muscle` | 4-speed manual, a normal driver | Voodoo, Blade, Savanna, Slamvan, Tampa: lowriders and beaters with a 3-speed torque converter; Hustler: hot rod with very short pipes, 3-speed manual; Clover: worn muffler, raspy |
-
-### `v8-supercar` (Turismo, Super GT)
-
-- Game data: 1400 kg, top speed 230-240 in the file, acceleration 26-30.
-- Shape: 3.0 L flat-plane V8 (82 x 71 mm), one turbo per bank (1.1 bar), four cams, 7800 rpm. 530 Nm at 4500 rpm.
-- Turismo: AWD, 5-speed manual shifted for you. Super GT: RWD, a 4-speed sport torque converter, softer turbos,
-  7200 rpm, a longer and darker line: the grand tourer of the two.
-
-### `v6-gt` (Bullet)
-
-- Game data: 1200 kg (the lightest supercar), top speed 230, acceleration 30, RWD.
-- The model: the engine sits behind the seats under a glass cover, a V6 with six open velocity stacks (two rows of
-  three). It was a front-sounding V8 at first; the user's screenshot showed the stacks.
-- Shape: 3.5 L 60° V6 (94 x 84 mm), even firing (1-4-2-5-3-6), individual throttles, 280° cams, 3-into-1 headers per
-  bank (0.75 m), a short racing muffler and four centre tips. 425 Nm at 5800 rpm, 8000 rpm, ignition-cut limiter.
-  6-speed manual shifted for you. Its intake is heard on top of the engine, behind the cabin.
-
-### `v10-sport` (Banshee)
-
-- Game data: 1400 kg, acceleration 33 (the strongest of the sports cars), top speed 200, RWD.
-- Shape: 8.0 L pushrod V10 (102 x 98 mm), 700 Nm at 3700 rpm, 6000 rpm, two 5-into-1 manifolds into short side pipes.
-  5-speed manual shifted for you (a deep 6th overdrive made the low gears far too short against the game's top speed).
-
-### `v12-supercar` (Infernus, Cheetah)
-
-- Game data: 1200-1400 kg, top speed 230-240, acceleration 30.
-- Shape: 5.7 L V12 (87 x 80 mm), four cams, individual throttles, two 6-into-1 manifolds. 580 Nm at 5200 rpm, 7500 rpm.
-- Infernus: AWD, quick 5-speed manual shifted for you. Cheetah: RWD, milder cams, one throttle, longer primaries,
-  7000 rpm, a slower gated shift.
-- The most costly engine: about 6.7 % of a core (twelve primaries).
-
-### `flat6-sport` (Comet)
-
-- Game data: 1400 kg, top speed 200, acceleration 30, AWD in the file.
-- Shape: 3.6 L air-cooled flat-six (100 x 76 mm), 360 Nm at 5000 rpm, 7000 rpm, a belt-driven cooling fan (11 blades,
-  1.6 x engine speed), a big box muffler right behind the engine. Dual-clutch gearbox.
-
-### Everyday engines
-
-| Engine | Shape | Gearbox | Vehicles that stand out |
-|---|---|---|---|
-| `i4-compact` | 1.6 L two-valve four, cast 4-into-1 log with uneven runners, thin single pipe, 6200 rpm | 3- or 4-speed torque converter | Cadrona: sporty, RWD, freer line, 5-speed manual; Rumpo: minibus, longer line, manual; Primo: bigger 1.8, softer |
-| `v6-sedan` | 3.3 L 60° pushrod V6, log manifolds, Y-pipe, single pipe, 5500 rpm | 4-speed torque converter (3-speed on the older ones) | Fortune: hotter cams, twin tips; Solair: long wagon line, slipping 3-speed |
-| `i6-classic` | 4.0 L long-stroke overhead-valve six, one log manifold, 4600 rpm | 3-speed torque converter | Manana: small 2.5 L, FWD, 3-speed manual; Cabbie: worn and raspy |
-| `i6-sedan` | 2.8 L twin-cam six, two 3-into-1, twin tips, 6800 rpm | 5-speed manual shifted for you | Admiral: softer, FWD, 4-speed automatic; Emperor: calm, RWD, 4-speed automatic |
-| `i4-diesel` | 2.5 L turbodiesel four, side exit, 4200 rpm | 5-speed manual | Walton: old, no turbo, 4-speed with a granny first gear; Sadler (damaged): holed muffler, tired turbo |
-| `diesel-van` | 2.8 L turbodiesel five, long underfloor pipe, 4200 rpm | 5-speed manual, 4-speed automatic on the box vans | Boxville, Hotdog, Journey: bigger 3.9 L, heavy; Moonbeam, Mr. Whoopee: no turbo |
-| `i6-diesel-truck` | 12 L turbodiesel six, 2100 rpm, a heavy flywheel | 8-speed manual on the road tractors, 5-speed automatic on buses, fire trucks and vans | road tractors: vertical stack; rigid trucks and buses: long underfloor pipe (`bus-under`); Dumper: 18 L, huge wheels; Enforcer, FBI truck: smaller 6-7 L |
-
-The turbo whistle of the diesels is turned down (`soundTone.turbo` 0.25-0.3): at full level it covered the engine.
-
-The everyday cars and the taxis are muffled like stock cars: a centre box in the compact, old-six and European-six
-lines, bigger mufflers, half the rasp, a quieter intake. The pickups and vans are driven calmly (early shifts, a long
-throw), the trucks with slow double-clutched shifts in a narrow band; the city trucks and buses have an automatic
-that locks up in top.
-
-### Tuners, sports and specials
-
-| Engine | Shape | Gearbox | Vehicles that stand out |
-|---|---|---|---|
-| `i4-sport` | 2.0 L twin-cam sixteen-valve four, 4-2-1 headers, variable cam (the voice changes at 5800 rpm), 8000 rpm | 5-speed manual, sporty driver | Blista, Flash: shorter, brighter lines; Club: milder, 7200 rpm; Stratum: AWD wagon, longer line, twin tips. Flash and Stratum take the Wheel Arch Angels parts |
-| `i4-turbo-sport` | 2.0 L turbo four, cast 4-into-1 into the turbo, 7000 rpm | 5-speed manual, sporty | Uranus, with its Wheel Arch Angels parts |
-| `rotary-turbo` | 1.3 L twin-rotor, sequential twin turbo, 8000 rpm, choppy idle | 5-speed manual, sporty | ZR-350 |
-| `i6-turbo-sport` | 2.6 L twin-turbo straight-six, three cylinders per turbo, 7500 rpm | 5-speed manual, sporty | Elegy (RWD), Jester (FWD, brighter, less boost); both take the Wheel Arch Angels parts |
-| `v6-turbo-sport` | 3.0 L twin-turbo 60° V6, 7000 rpm | 5-speed manual | Euros: AWD, sporty; Alpha: one big tip, less boost, a calmer driver |
-| `v8-sport` | 5.7 L injected small-block, tubular manifolds, X-pipe, 6600 rpm | 5-speed manual | Buffalo: sporty; Phoenix: 70s, the muscle line, a bigger cam; Feltzer: a quiet roadster on a 4-speed automatic with lock-up |
-| `v8-truck` | 5.7 L truck small-block, log manifolds, heavy flywheel, 5000 rpm, long single pipe | 4-speed automatic with lock-up | Sandking: desert racer, freer line, a manual driven hard; FBI Rancher: sporty shifts; Yosemite, Burrito: older 3-speed; Huntley: twin tips |
-| `v8-blown` | 7.0 L big-block with a Roots blower (whine), big cam, open headers | 4-speed manual, sporty | Bloodring Banger: a beaten muffler line |
-| `v8-monster` | 9.0 L methanol big-block (115.6 x 107.9 mm), 14-71 blower under a bug-catcher scoop, constant-flow mechanical injection (a little fuel on the overrun), long cam (308° / 304°), 1300 rpm idle, 7000 rpm ignition-cut limiter; eight zoomies (0.6-0.67 m, 57 mm) pointing up | 2-speed automatic, sporty | Monster: the base; Monster A: longer pipes, more roar; Monster B: shorter, raspier. 5000 kg, 4WD, acceleration 45, top speed 110 in the file |
-| `v8-hotrod-blown` | 6.4 L early Hemi (101.6 x 98.4 mm), 6-71 blower, two four-barrels, long cam (292° / 288°), 1000 rpm idle, 6800 rpm limiter; eight zoomies (0.52-0.61 m, 51 mm), four a side behind the front wheels, no collector, no muffler | 4-speed manual, sporty | the Hotknife alone: its pipes are heard from its sides (`exhaustAt`) |
-| `v8-race` | 5.9 L oval-track small-block, equal-length headers, side pipes with no muffler, 8500 rpm | 4-speed manual, sporty | the three Hotring racers differ by their pipes; one revs to 8800 |
-| `v12-luxury` | 6.0 L two-cam V12, soft timing, two cats and big mufflers per bank, 6000 rpm | 4-speed automatic with lock-up | Stafford: calm; Windsor: a freer line, 6400 rpm |
-| `flat4-aircooled` | 1.6-2.0 L air-cooled boxer, heater boxes, belt-driven fan, 4800 rpm | 4-speed manual | BF Injection, Bandito: dune buggies with an open stinger; Camper: stock, calm |
-| `v8-turbodiesel` | 6.5 L indirect-injection turbodiesel V8, one turbo, 3400 rpm | 4-speed automatic with lock-up | Ranger: sporty shifts; ambulance: long pipe, RWD |
-| `farm-diesel` | 3.0 L direct-injection three, no turbo, heavy flywheel, 2400 rpm, vertical stack | tractor: manual, slow shifts; combine, dozer: automatic | dozer: a turbo |
-| `v12-diesel-tank` | 27 L twin-turbo diesel V12, 2600 rpm, armoured grille | automatic, slow | Rhino |
-| `small-petrol` | small air-cooled twin, can muffler, 4500 rpm | automatic (centrifugal clutch on the single-speed ones) | kart and mower: a single cylinder and one gear; sweeper, tug: three or four gears |
-
-### Bikes
-
-Bikes go through the same gearbox as the cars, from their own call site (`CBike::ProcessControl`). Their boxes are
-sequential: the shifts take 0.12 to 0.2 s.
-
-| Engine | Shape | Gearbox | Vehicles that stand out |
-|---|---|---|---|
-| `i4-bike` | 600 cc sport four, 4-2-1 header, belly box and side can, 13000 rpm | 5-speed sequential | PCJ-600 |
-| `v4-bike` | 900 cc 90-degree V4 firing at 180, 90, 180 and 270 degrees, 11000 rpm | 5-speed sequential | FCR-900 |
-| `i4-bike-400` | 400 cc four, 4-1 header, gear-driven cams, 14000 rpm | 5-speed sequential | BF-400 |
-| `i4-bike-aircooled` | 1000 cc air-cooled four, two valves a cylinder, two 2-1 pipes, 9000 rpm | 5-speed, calmer | police bike |
-| `2t-race-bike` | 500 cc two-stroke V4, "big bang" firing (all four within 94 degrees), four expansion chambers, 12500 rpm | 5-speed sequential | NRG-500 |
-| `single-2t-scooter` | 50 cc two-stroke single, small chamber and can, 8500 rpm | belt CVT (a converter with one ratio: the revs hold near 6000 while it picks up speed) | Faggio; Pizzaboy: a little more muffled |
-| `vtwin-cruiser` | 1.6 L 45-degree V-twin, uneven firing (315 / 405 degrees), shotgun pipes, 5500 rpm | 4-speed, slow shifts | Freeway; Wayfarer: tourer, quieter pipes, calmer rider |
-| `single-4t-dirt` | 400 cc four-stroke single, long header, spark-arrestor muffler, 10000 rpm | 5-speed sequential | Sanchez; Quad: heavier, 8500 rpm, a calmer driver |
-
-## Basis of each engine
-
-- `i4-rally-turbo`: Estimated from the SULTAN handling (1400 kg, acceleration 28, AWD, 5 gears) and a typical 2.0 L
-  turbo rally engine of the late 90s: about 280 hp, 345 Nm from 4000 rpm.
-- `v8-classic`: Estimated from the 70s full-size cars of the game (Glendale, Tornado, Broadway...: 1600-2200 kg,
-  acceleration 16-23, RWD). Shape of a big-block pushrod cross-plane V8 with a mild cam, cast-iron log manifolds and a
-  single exhaust: lots of torque low down, nothing above 4500 rpm.
-- `v8-muscle`: Estimated from the game's muscle cars (Sabre, Stallion, Buccaneer, Voodoo...: 1500-1800 kg,
-  acceleration 23-24, RWD, 4 gears). Shape of a high-compression big-block cross-plane V8 with a long-duration cam
-  (lumpy idle), a four-barrel carburettor, tube headers and dual exhaust.
-- `v8-sedan`: Estimated from the police cruisers, Premier and Taxi (1450-1600 kg, acceleration 19-25, top speed 200 in
-  the file, 5 gears). Shape of a 90s overhead-cam cross-plane V8 with fuel injection, cast manifolds, catalytic
-  converter and dual exhaust: smooth, a low burble, pulls to 6000 rpm.
-- `v8-supercar`: Estimated from the Turismo and the Super GT (1400 kg, top speed 230-240 in the file, acceleration
-  26-30). Shape of a late-80s mid-engined supercar engine: small flat-plane V8, one turbo per bank, dry sump, 7800
-  rpm. Each bank fires evenly, so it howls instead of burbling.
-- `v6-gt`: Estimated from the Bullet (1200 kg, the lightest supercar, top speed 230, acceleration 30, RWD). Its model
-  shows the engine behind the seats under a glass cover: a V6 with six open velocity stacks (two rows of three) and
-  long headers. Shape of a race-bred 60-degree V6 (94 x 84 mm), even firing, individual throttles, 3-into-1 headers
-  per bank and a short racing muffler: a hard, even rasp that climbs to 8000 rpm, and the stacks' howl right behind
-  the cabin.
-- `v10-sport`: Estimated from the Banshee (1400 kg, the strongest pull of the game's sports cars: acceleration 33, top
-  speed 200, RWD). Shape of a 90s big-bore pushrod V10 in a roadster: huge torque low down, 6000 rpm, short side
-  pipes. Its ten pulses and two banks give a hoarse, uneven bark.
-- `v12-supercar`: Estimated from the Infernus and the Cheetah (1200-1400 kg, top speed 230-240, acceleration 30).
-  Shape of a late-80s Italian mid-engined V12: four cams, individual throttles, two 6-into-1 manifolds, 7500 rpm.
-  Twelve even pulses: a smooth, rising scream.
-- `flat6-sport`: Estimated from the Comet (1400 kg, top speed 200, acceleration 30, AWD in the file). Shape of a 90s
-  air-cooled rear-mounted flat-six: two 3-into-1 banks, a big belt-driven cooling fan (its whirr follows the revs), a
-  short exhaust behind the engine. A dry, metallic, raspy note.
-- `i4-compact`: Estimated from the small cars of the game (Bravura, Previon, Cadrona, Primo: 1200-1600 kg,
-  acceleration 15-20, mostly FWD). Shape of a cheap 80s overhead-cam four: two valves per cylinder, a cast log
-  manifold with one exit and very uneven runners, a small single pipe. Buzzy, thin, a little raspy when pushed.
-- `v6-sedan`: Estimated from the game's mid-size sedans (Intruder, Sunrise, Vincent, Willard, Merit, Nebula, Solair:
-  1400-2000 kg, acceleration 17-22). Shape of an 80s-90s American 60-degree pushrod V6: cast log manifolds, a Y-pipe,
-  one long single exhaust. Even-firing, smooth and quiet, a soft hum under load.
-- `i6-classic`: Estimated from the old cars of the game (Cabbie, Manana, Perennial: 1000-1750 kg, acceleration 18-24).
-  Shape of a 60s-70s overhead-valve inline-six: long stroke, one cast log manifold, a single pipe. A low, even drone
-  with lots of low-down pull, out of breath at 4500 rpm.
-- `i6-sedan`: Estimated from the Sentinel and the Admiral (1600-1650 kg, acceleration 22-24, top speed 165). Shape of
-  a late-80s European twin-cam inline-six: two 3-into-1 manifolds into a twin pipe, a centre resonator, a rear muffler
-  and twin tips. Smooth, silky, rising to a clean howl at 6800 rpm.
-- `i4-diesel`: Estimated from the pickups and the Mesa (1300-1850 kg, engine type D in handling.cfg, acceleration
-  14-25, mostly 4x4). Shape of a 90s indirect-injection turbodiesel four: clatter at idle, a small turbo, a short
-  power band, a plain single pipe out the side.
-- `diesel-van`: Estimated from the vans and light trucks of the game (Pony, Mule, Boxville, Journey, Moonbeam...:
-  1700-5500 kg, engine type D, acceleration 14-25, RWD). Shape of a 90s turbodiesel inline-five: five uneven-sounding
-  beats, a clattery idle, a small turbo, a long single pipe under the floor.
-- `i6-diesel-truck`: Estimated from the trucks and buses of the game (3500-20000 kg, engine type D, top speed 110-180
-  in the file). Shape of a heavy-truck turbodiesel inline-six: huge bore and stroke, a big turbo, 2100 rpm, a vertical
-  stack or a long underfloor pipe. A deep, slow chug and the turbo's whistle; many gears.
-- `i4-sport`: Estimated from the Blista Compact, Club, Flash and Stratum (1100-1700 kg, acceleration 20-30, top speed
-  200 in the file). Shape of a 90s twin-cam sixteen-valve four with variable cam timing: 4-2-1 headers, 8000 rpm, the
-  cam's change of voice at 5800 rpm.
-- `i4-turbo-sport`: Estimated from the Uranus (1400 kg, acceleration 20, top speed 200 in the file). Shape of a 90s
-  turbo four in a small coupe: a cast 4-into-1 into the turbo, 7000 rpm, a whistle and a dump-valve chatter, little
-  rumble.
-- `rotary-turbo`: Estimated from the ZR-350 (1400 kg, acceleration 28, top speed 200 in the file). Shape of a 90s
-  twin-rotor rotary with sequential turbos: a choppy, rattly idle, a smooth buzz that climbs to 8000 rpm, the second
-  turbo coming in above 4500 rpm. Its ECU keeps fuel on most overrun cycles (the apex seals), and a third of those
-  faces misfire: the rotary crackles on a lift.
-- `i6-turbo-sport`: Estimated from the Elegy and the Jester (1300-1500 kg, acceleration 28, top speed 200 in the
-  file). Shape of a 90s Japanese twin-turbo straight-six: three cylinders per turbo, a smooth rising howl to 7500 rpm,
-  flutter on lift-off.
-- `v6-turbo-sport`: Estimated from the Euros and the Alpha (1300-1500 kg, acceleration 23-24, top speed 200 in the
-  file). Shape of a 90s twin-turbo 60-degree V6: one turbo per bank, a hard, slightly uneven growl, 7000 rpm.
-- `v8-sport`: Estimated from the Buffalo, Phoenix and Feltzer (1500-1600 kg, acceleration 26-28, top speed 200 in the
-  file). Shape of a 90s injected small-block: tubular manifolds, cats, a dual exhaust, 6600 rpm. A clean burble at
-  idle that turns into a hard roar.
-- `v8-truck`: Estimated from the Rancher, Huntley, Patriot, Sandking, Yosemite, Burrito and the FBI Rancher (1700-5000
-  kg, acceleration 20-28). Shape of a truck small-block: cast log manifolds, mild cam, a heavy flywheel, 5000 rpm, a
-  long single pipe. A low rumble that never screams.
-- `v8-blown`: Estimated from the Hotknife, the Bloodring Banger and the monster trucks (1200-5000 kg, acceleration
-  24-45). Shape of a big-block with a Roots blower on top: a big cam, two four-barrels, short open headers. The
-  blower's whine over a lumpy, violent idle.
-- `v8-race`: Estimated from the Hotring racers (1200 kg, acceleration 26, top speed 220 in the file). Shape of an
-  oval-track small-block: a big cam, one four-barrel, equal-length headers into side pipes with no muffler, 8500 rpm,
-  a four-speed.
-- `v12-luxury`: Estimated from the Stafford and the Windsor (1700-2200 kg, acceleration 24-30). Shape of a big-saloon
-  V12: two cams, soft timing, cats and big mufflers, 6000 rpm. Quiet and smooth, a silky hum that turns to a distant
-  howl.
-- `flat4-aircooled`: Estimated from the BF Injection, the Bandito and the Camper (700-1900 kg). Shape of an air-cooled
-  boxer four at the back: heater boxes, one muffler across the back, a belt-driven cooling fan. A rattly, throbbing
-  idle and an off-beat drone, 4800 rpm.
-- `v8-turbodiesel`: Estimated from the Landstalker, the Ranger and the ambulance (1700-2600 kg, engine type D,
-  acceleration 24-30). Shape of a big turbodiesel V8: indirect injection, one turbo, a deep uneven clatter at idle,
-  3400 rpm.
-- `farm-diesel`: Estimated from the tractor, the combine harvester and the dozer (heavy, engine type D, top speed
-  70-140 in the file). Shape of an old direct-injection farm three: no turbo, a heavy flywheel, 2400 rpm, a short
-  vertical stack with a rain cap. A loud, slow, uneven tick-over.
-- `v12-diesel-tank`: Estimated from the Rhino (25000 kg, engine type D, top speed 80 in the file). Shape of a tank's
-  diesel V12: two turbos, 2600 rpm, a short pipe into an armoured grille at the back. A deep, wide rumble with a
-  turbine-like whistle.
-- `small-petrol`: Estimated from the kart, the mower, the sweeper and the baggage tug (light, top speed 60-170 in the
-  file). Shape of a small air-cooled side-valve twin: a tiny muffler, a buzzing, tinny note, 4500 rpm (the kart's
-  single revs higher).
-- `i4-bike`: Estimated from the PCJ-600 (light, acceleration 50, top speed 190 in the file). Shape of a 90s
-  liquid-cooled sport four: 4-2-1 header under the engine, a box under the belly, one can at the side, 13000 rpm. A
-  smooth, rising shriek; a sequential box with very short shifts.
-- `v4-bike`: Estimated from the FCR-900 (light, acceleration 50, top speed 190 in the file). Shape of a 90-degree
-  sport V4: its four cylinders fire at uneven steps (180, 90, 180 and 270 degrees), a 4-2-1 header with a long pipe
-  for the rear pair, 11000 rpm. A deep, gravelly drone that turns into a snarl.
-- `i4-bike-400`: Estimated from the BF-400 (light, acceleration 50, top speed 190 in the file). Shape of a 90s 400 cc
-  four: tiny cylinders, a 4-1 header, camshafts driven by gears, 14000 rpm. Thin and raspy low down, a hard scream at
-  the top.
-- `i4-bike-aircooled`: Estimated from the police bike (heavier, acceleration 50, top speed 190 in the file). Shape of
-  an 80s air-cooled thousand: two valves a cylinder, carburettors never quite in step, two 2-1 pipes, a heavy crank,
-  9000 rpm. A low, uneven growl.
-- `2t-race-bike`: Estimated from the NRG-500 (light, acceleration 60, top speed 190 in the file). Shape of a 90s 500
-  cc Grand Prix two-stroke V4: four expansion chambers, a narrow band of power above 9000 rpm, 12500 rpm. Its four
-  cylinders fire close together (within 94 degrees of each turn), as the "big bang" engines did. A crackling, rattling
-  idle and a hoarse, ripping roar.
-- `single-2t-scooter`: Estimated from the Faggio and the Pizzaboy (light, acceleration 30 in the file). Shape of a 50
-  cc air-cooled scooter two-stroke with a belt CVT: a small chamber and a can, 8500 rpm. A buzzing "ring-ding" that
-  holds its note while the scooter gathers speed.
-- `vtwin-cruiser`: Estimated from the Freeway (heavy for a bike, acceleration 40, four gears in the file). Shape of an
-  air-cooled 45-degree V-twin on one crank pin: uneven firing (315 and 405 degrees), staggered shotgun pipes, a heavy
-  flywheel, 5500 rpm. The "potato-potato" at idle, a thundering pull.
-- `single-4t-dirt`: Estimated from the Sanchez and the Quad (light, acceleration 25-50 in the file). Shape of a
-  liquid-cooled four-valve dirt single: a long header, a short muffler with a spark arrestor, 10000 rpm. A loud thump
-  at idle and a hard, choppy bark.
-- `v8-monster`: The three monster trucks (monster, monstera, monsterb: 5000 kg, four-wheel drive, acceleration 45, top
-  speed 110, 5 gears in the file). Shape of a monster truck's engine: a 9 L big-block (115.6 x 107.9 mm) on methanol,
-  a big 14-71 Roots blower under a bug-catcher scoop, constant-flow mechanical injection that keeps a little fuel
-  going on the overrun, a long race cam and a lumpy 1300 rpm idle, eight open zoomies pointing up out of the body, a
-  two-speed automatic and an ignition-cut rev limiter that sends raw fuel into the pipes.
-- `v8-hotrod-blown`: The Hotknife alone: a 1930s hot rod with the engine out in the open, a Roots blower through the
-  bonnet and four short chrome pipes on each side behind the front wheels. Shape of a blown early 392 Hemi (101.6 x
-  98.4 mm), a 6-71 blower with two four-barrels, a long cam and individual 'zoomie' pipes, one per cylinder, with no
-  collector and no muffler: every exhaust pulse comes out on its own.
+To write a new one, see [AI_ENGINE_GUIDE.md](AI_ENGINE_GUIDE.md).

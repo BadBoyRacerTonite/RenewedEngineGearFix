@@ -12,7 +12,8 @@ RenewedEngine\
 ```
 
 `Pack=` in the ini picks the folder. Each pack is complete: nothing in it depends on the other one. Keys that start with
-`_` are comments. After an edit, `python tools/tidy_data.py` lays the files out again. At start-up, the plugin builds **one synth profile per (car, exhaust line)**:
+`_` are comments. After an edit, `python tools/tidy_data.py` lays the files out again and
+`python tools/doc_tables.py` updates the tables of the docs. At start-up, the plugin builds **one synth profile per (car, exhaust line)**:
 
 ```
 profile = engine  +  the car's "set" and "transmission"  +  stock exhaust line  +  the car's "line"  (+ tuning line)
@@ -31,7 +32,7 @@ and names any id that is missing.
   "parts": { "exh_b_l": "tf-large", ... },
   "vehicles": {
     "sultan": { "engine": "i4-rally-turbo", "parts": { "exh_a_s": "sultan-alien", "exh_c_s": "sultan-xflow" } },
-    "tornado": { "engine": "v8-classic", "line": {"lenScale": 0.95, "tips": {"n": 1}},
+    "tornado": { "engine": "real-v8-4.6-smallblock", "line": {"lenScale": 0.95, "tips": {"n": 1}},
                  "transmission": {"upTime": 0.5}, "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0]} }
   }
 }
@@ -70,7 +71,6 @@ The ini does the same with `[Gears] bravura=6`, and wins over the pack.
 
 The number of gears comes from `gears` (a 3-speed automatic for the 70s cars, for example), independently of the
 game's own gear count.
-| `set` | any engine field, changed for this car only (for example `{"gears": [...], "finalDrive": 3.9}`) |
 
 The ini can change a car's engine without touching the files: `[Vehicles] kart=real-b-2t-250` (or `off`), with an id of
 the pack in use. Any other id is named in the log and the car keeps its engine. A car the pack does not know (one added by a
@@ -107,7 +107,7 @@ order. The fields:
 | `gearbox {shafts, fd [teeth, teeth]}` | gear whine |
 | `exhaustBanks` | which manifold each cylinder feeds |
 | `acoustics` | the engine geometry: `bore`, `stroke` (mm), `compression` (ratio), `valves` (per cylinder, 2-5), `rodRatio` (rod length / crank radius, ~3.3), `lobeSeparation` (cam lobe centres, degrees, 98-120: smaller = more overlap), `firing` order, `exCam`, `inCam` (degrees), `manifold {layout, primary [len m, d mm], primaryLens, cross, uppipe, secondary, dump}`, `intake {runner, throttle: single or itb, tb, plenum, duct, airbox, snorkel, filter: "cone" for an open cone instead of the airbox (automatic with a tuning exhaust)}`, `fan {ratio, blades}` (engine-driven fan), `fireAt` (degrees in the cycle where each cylinder fires, in firing order, for uneven firing such as a V-twin; a RenewedEngine addition), `blower {ratio, lobes, gain}` (a Roots supercharger's whine: crank ratio, pulses per blower turn, level; a RenewedEngine addition), `gearDrive` (0-1: the whirr of a timing gear train, big diesels and race engines), `caseCompression` (two-stroke: compression ratio of the crankcase, ~1.4) |
-| `soundTone` | mix of the synth: `bright`, `roar`, `pulse`, `noise`, `gain`, `intake`, `idleMap`, `closedMap`, `lope` (lumpy idle of a big cam), `elecFan`, `turbo` (gain of the turbo whistle, 1 by default) and `knock` (gain of the diesel clatter, 1 by default): both RenewedEngine additions; `idleGain` (dB, RenewedEngine): brings a quiet idle up below 2 kHz (its body, not its hiss nor the turbo), fading out as the revs or the throttle rise (set per car in its `line`, so the tuning lines keep it) |
+| `soundTone` | mix of the synth: `bright`, `roar`, `pulse`, `noise`, `gain`, `intake`, `idleMap`, `closedMap`, `lope` (lumpy idle of a big cam), `elecFan` (0 = no electric fan), `turbo` (gain of the turbo whistle, 1 by default) and `knock` (gain of the diesel clatter, 1 by default): both RenewedEngine additions; `idleGain` (dB, RenewedEngine): brings a quiet idle up below 2 kHz (its body, not its hiss nor the turbo), fading out as the revs or the throttle rise (set per car in its `line`, so the tuning lines keep it). **On a four-stroke petrol engine**, only `intake`, `lope`, `idleMap`, `closedMap`, `turbo` and, a little, `bright` are heard: the rest comes from the geometry, and `voice` and `detail` are the way to change its level and tone |
 | `voice` | (RenewedEngine) the tone curve of the whole engine, fitted in the Vanilla pack to the tone of the original sound: `full` and `idle` (dB at 100, 200, 400, 800, 1600, 3200 and 6400 Hz, with the gas and at idle), `level` and `idleLevel` (dB), `liftLevel` (dB more with the foot off). Without it, the engine is heard as simulated |
 | `detail` | the small noises, set on the bikes and in the packs: all levels against a car's (1): `intake` (its level), `airbox` (pitch of the intake's resonances: a small airbox's is higher), `mech` and `mechTone` (level and pitch of the bare engine's noise), `chain` (0 = none), `uneven` (how much the cylinders differ), `jet` (hiss of the exhaust gas) |
 | `afterfire` | `fuel` (`carb`, `spi`, `mpi`, `di`, `race`), `overrunFuel`, `cutDelay`, `film`, `lambdaOverrun`, `limiter` and `shiftCut` (`fuel` or `ignition`), `als` (anti-lag), `overlap`, `factory` (0 to 1: how clean the factory's fuelling is set, fewer misfires and pops off the gas; 0.85 by itself on a stock line with a muffler that is not `straight`) |
