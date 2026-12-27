@@ -1,0 +1,421 @@
+{
+  "_readme": "The Vanilla pack's exhaust lines, named layout-kind-outlets after its engines (cat-back: from the headers to the tips). A line is either complete (line + tips) or a change of the car's stock line (base: stock, the tuning parts). Field reference: docs/DATA_FORMAT.md.",
+
+  "_stock": "as they left the factory",
+  "f4-open-single": {
+    "name": "Flat-four buggy: collector and a short open pipe, no muffler, one outlet",
+    "line": [{"k": "pipe", "len": 0.5, "d": 42}],
+    "tips": {"n": 1, "len": 0.3, "d": 46}
+  },
+  "f4-rear-single": {
+    "name": "Flat-four rear engine: one muffler across the back, one outlet",
+    "line": [{"k": "pipe", "len": 0.5, "d": 42}, {"k": "muffler", "len": 0.45, "d": 152}],
+    "tips": {"n": 1, "len": 0.15, "d": 38}
+  },
+  "i3-bike-dual": {
+    "name": "Inline-three motorbike: box under the engine, one can a side, two outlets",
+    "line": [{"k": "pipe", "len": 0.3, "d": 46}, {"k": "muffler", "len": 0.3, "d": 129}, {"k": "pipe", "len": 0.4, "d": 46},
+             {"k": "muffler", "len": 0.42, "d": 102, "type": "turbo"}],
+    "tips": {"n": 2, "len": 0.04, "d": 35}
+  },
+  "i4-bike-dual": {
+    "name": "Inline-four motorbike: box under the engine, one can a side, two outlets",
+    "line": [{"k": "pipe", "len": 0.3, "d": 50}, {"k": "muffler", "len": 0.3, "d": 140}, {"k": "pipe", "len": 0.4, "d": 50},
+             {"k": "muffler", "len": 0.42, "d": 110, "type": "turbo"}],
+    "tips": {"n": 2, "len": 0.04, "d": 38}
+  },
+  "i4-bike-single": {
+    "name": "Inline-four motorbike: box under the engine, one can a side, one outlet",
+    "line": [{"k": "pipe", "len": 0.3, "d": 40}, {"k": "muffler", "len": 0.3, "d": 111}, {"k": "pipe", "len": 0.4, "d": 40},
+             {"k": "muffler", "len": 0.42, "d": 87, "type": "turbo"}],
+    "tips": {"n": 1, "len": 0.04, "d": 38}
+  },
+  "i4-classic-single": {
+    "name": "Inline-four 70s car: resonator, big round muffler, long tailpipe, one outlet",
+    "line": [{"k": "res", "len": 0.35, "d": 74}, {"k": "pipe", "len": 1.0, "d": 42}, {"k": "muffler", "len": 0.6, "d": 152, "type": "oem"},
+             {"k": "pipe", "len": 0.9, "d": 42}],
+    "tips": {"n": 1, "len": 0.3, "d": 42}
+  },
+  "i4-compact-single": {
+    "name": "Inline-four small car: catalytic converter, small resonator, two mufflers, a thin tip, one outlet",
+    "line": [{"k": "pipe", "len": 0.3, "d": 42}, {"k": "cat", "len": 0.25, "d": 97}, {"k": "pipe", "len": 1.0, "d": 42},
+             {"k": "res", "len": 0.3, "d": 82}, {"k": "pipe", "len": 0.5, "d": 42}, {"k": "muffler", "len": 0.3, "d": 118},
+             {"k": "pipe", "len": 1.0, "d": 42}, {"k": "muffler", "len": 0.42, "d": 165}],
+    "tips": {"n": 1, "len": 0.1, "d": 44}
+  },
+  "i4-midsize-single": {
+    "name": "Inline-four family car: catalytic converter, resonator, one long muffler, one outlet",
+    "line": [{"k": "pipe", "len": 0.6, "d": 42}, {"k": "cat", "len": 0.3, "d": 87}, {"k": "pipe", "len": 1.2, "d": 42},
+             {"k": "res", "len": 0.35, "d": 74}, {"k": "pipe", "len": 1.0, "d": 42}, {"k": "muffler", "len": 0.55, "d": 161}],
+    "tips": {"n": 1, "len": 0.15, "d": 42}
+  },
+  "i4-offroad-single": {
+    "name": "Inline-four off-roader: catalytic converter, long pipe, big muffler high under the body, one outlet",
+    "line": [{"k": "pipe", "len": 0.7, "d": 42}, {"k": "cat", "len": 0.35, "d": 87}, {"k": "pipe", "len": 1.5, "d": 42},
+             {"k": "muffler", "len": 0.6, "d": 152}, {"k": "pipe", "len": 1.0, "d": 42}],
+    "tips": {"n": 1, "len": 0.2, "d": 46}
+  },
+  "i4-sedan-single": {
+    "name": "Inline-four sedan: catalytic converter, centre resonator, big rear muffler, one outlet",
+    "line": [{"k": "pipe", "len": 0.4, "d": 44}, {"k": "cat", "len": 0.35, "d": 90}, {"k": "pipe", "len": 1.0, "d": 44},
+             {"k": "res", "len": 0.4, "d": 77}, {"k": "pipe", "len": 1.0, "d": 44}, {"k": "muffler", "len": 0.55, "d": 154}],
+    "tips": {"n": 1, "len": 0.15, "d": 44}
+  },
+  "i4-sport-dual": {
+    "name": "Inline-four sports car: catalytic converter, resonator, sports muffler, two outlets",
+    "line": [{"k": "pipe", "len": 0.35, "d": 46}, {"k": "cat", "len": 0.3, "d": 94}, {"k": "pipe", "len": 1.1, "d": 46},
+             {"k": "res", "len": 0.3, "d": 80}, {"k": "pipe", "len": 0.9, "d": 46}, {"k": "muffler", "len": 0.45, "d": 155}],
+    "tips": {"n": 2, "len": 0.12, "d": 46}
+  },
+  "i4-sport-single": {
+    "name": "Inline-four sports car: catalytic converter, resonator, sports muffler, one outlet",
+    "line": [{"k": "pipe", "len": 0.35, "d": 46}, {"k": "cat", "len": 0.3, "d": 94}, {"k": "pipe", "len": 1.1, "d": 46},
+             {"k": "res", "len": 0.3, "d": 80}, {"k": "pipe", "len": 0.9, "d": 46}, {"k": "muffler", "len": 0.45, "d": 155}],
+    "tips": {"n": 1, "len": 0.12, "d": 57}
+  },
+  "i4-super-dual": {
+    "name": "Inline-four supercar: catalytic converter, short pipe, wide muffler across the back, two outlets",
+    "line": [{"k": "pipe", "len": 0.35, "d": 46}, {"k": "cat", "len": 0.3, "d": 94}, {"k": "pipe", "len": 0.8, "d": 46},
+             {"k": "muffler", "len": 0.5, "d": 155}],
+    "tips": {"n": 2, "len": 0.13, "d": 44}
+  },
+  "scooter-can": {
+    "name": "Scooter: a small chamber under the engine and a can by the back wheel",
+    "line": [{"k": "pipe", "len": 0.06, "d": 16}, {"k": "muffler", "len": 0.22, "d": 90}],
+    "tips": {"n": 1, "len": 0.04, "d": 18}
+  },
+  "single-dirt-single": {
+    "name": "Single dirt bike: long header, short muffler with a spark arrestor, one outlet",
+    "line": [{"k": "pipe", "len": 0.3, "d": 40}, {"k": "muffler", "len": 0.38, "d": 95, "type": "turbo"}],
+    "tips": {"n": 1, "len": 0.03, "d": 29}
+  },
+  "small-can": {
+    "name": "Small engine: a can muffler and a short stub",
+    "line": [{"k": "pipe", "len": 0.15, "d": 25}, {"k": "muffler", "len": 0.15, "d": 70}],
+    "tips": {"n": 1, "len": 0.05, "d": 22}
+  },
+  "v10-super-dual": {
+    "name": "V10 supercar: catalytic converter, short pipe, wide muffler across the back, two outlets",
+    "dual": "x",
+    "line": [{"k": "pipe", "len": 0.35, "d": 62}, {"k": "cat", "len": 0.3, "d": 128}, {"k": "pipe", "len": 0.8, "d": 62},
+             {"k": "muffler", "len": 0.5, "d": 212}],
+    "tips": {"n": 2, "len": 0.13, "d": 75}
+  },
+  "v2-chopper-dual": {
+    "name": "V-twin chopper: two slim pipes with baffles, two outlets",
+    "dual": "true",
+    "line": [{"k": "pipe", "len": 0.5, "d": 45}, {"k": "muffler", "len": 0.45, "d": 87, "type": "turbo"}],
+    "tips": {"n": 2, "len": 0.05, "d": 45}
+  },
+  "v4-bike-dual": {
+    "name": "V4 motorbike: box under the engine, one can a side, two outlets",
+    "line": [{"k": "pipe", "len": 0.3, "d": 48}, {"k": "muffler", "len": 0.3, "d": 136}, {"k": "pipe", "len": 0.4, "d": 48},
+             {"k": "muffler", "len": 0.42, "d": 107, "type": "turbo"}],
+    "tips": {"n": 2, "len": 0.04, "d": 37}
+  },
+  "v4-bike-single": {
+    "name": "V4 motorbike: box under the engine, one can a side, one outlet",
+    "line": [{"k": "pipe", "len": 0.3, "d": 48}, {"k": "muffler", "len": 0.3, "d": 136}, {"k": "pipe", "len": 0.4, "d": 48},
+             {"k": "muffler", "len": 0.42, "d": 107, "type": "turbo"}],
+    "tips": {"n": 1, "len": 0.04, "d": 46}
+  },
+  "v6-sport-dual": {
+    "name": "V6 sports car: catalytic converter, resonator, sports muffler, two outlets",
+    "dual": "h",
+    "line": [{"k": "pipe", "len": 0.35, "d": 44}, {"k": "cat", "len": 0.3, "d": 91}, {"k": "pipe", "len": 1.1, "d": 44},
+             {"k": "res", "len": 0.3, "d": 78}, {"k": "pipe", "len": 0.9, "d": 44}, {"k": "muffler", "len": 0.45, "d": 151}],
+    "tips": {"n": 2, "len": 0.12, "d": 55}
+  },
+  "v6-super-quad": {
+    "name": "V6 supercar: catalytic converter, short pipe, wide muffler across the back, four outlets",
+    "dual": "x",
+    "line": [{"k": "pipe", "len": 0.35, "d": 44}, {"k": "cat", "len": 0.3, "d": 91}, {"k": "pipe", "len": 0.8, "d": 44},
+             {"k": "muffler", "len": 0.5, "d": 151}],
+    "tips": {"n": 4, "len": 0.13, "d": 40}
+  },
+  "v8-classic-single": {
+    "name": "V8 70s car: resonator, big round muffler, long tailpipe, one outlet",
+    "line": [{"k": "res", "len": 0.35, "d": 129}, {"k": "pipe", "len": 1.0, "d": 74}, {"k": "muffler", "len": 0.6, "d": 265, "type": "oem"},
+             {"k": "pipe", "len": 0.9, "d": 74}],
+    "tips": {"n": 1, "len": 0.3, "d": 74}
+  },
+  "v8-cruiser-dual": {
+    "name": "V8 50s cruiser: hollow steel mufflers, long tailpipes, two outlets",
+    "dual": "h",
+    "line": [{"k": "pipe", "len": 1.2, "d": 57}, {"k": "muffler", "len": 0.6, "d": 184, "type": "chambered"}, {"k": "pipe", "len": 0.9, "d": 57},
+             {"k": "res", "len": 0.35, "d": 100}],
+    "tips": {"n": 2, "len": 0.3, "d": 57}
+  },
+  "v8-cruiser-single": {
+    "name": "V8 50s cruiser: hollow steel mufflers, long tailpipes, one outlet",
+    "line": [{"k": "pipe", "len": 1.2, "d": 74}, {"k": "muffler", "len": 0.6, "d": 235, "type": "chambered"}, {"k": "pipe", "len": 0.9, "d": 74},
+             {"k": "res", "len": 0.35, "d": 129}],
+    "tips": {"n": 1, "len": 0.3, "d": 74}
+  },
+  "v8-luxury-dual": {
+    "name": "V8 luxury car: catalytic converters, resonators, two mufflers a side, two outlets",
+    "dual": "h",
+    "line": [{"k": "pipe", "len": 0.5, "d": 49}, {"k": "cat", "len": 0.35, "d": 101}, {"k": "pipe", "len": 1.0, "d": 49},
+             {"k": "res", "len": 0.4, "d": 86}, {"k": "pipe", "len": 0.6, "d": 49}, {"k": "muffler", "len": 0.35, "d": 119},
+             {"k": "pipe", "len": 0.9, "d": 49}, {"k": "muffler", "len": 0.55, "d": 193}],
+    "tips": {"n": 2, "len": 0.1, "d": 54}
+  },
+  "v8-midsize-single": {
+    "name": "V8 family car: catalytic converter, resonator, one long muffler, one outlet",
+    "line": [{"k": "pipe", "len": 0.6, "d": 63}, {"k": "cat", "len": 0.3, "d": 130}, {"k": "pipe", "len": 1.2, "d": 63},
+             {"k": "res", "len": 0.35, "d": 111}, {"k": "pipe", "len": 1.0, "d": 63}, {"k": "muffler", "len": 0.55, "d": 241}],
+    "tips": {"n": 1, "len": 0.15, "d": 63}
+  },
+  "v8-muscle-dual": {
+    "name": "V8 muscle car: wide pipe, muffler, resonator in the tailpipe, two outlets",
+    "dual": "h",
+    "line": [{"k": "pipe", "len": 1.0, "d": 59}, {"k": "muffler", "len": 0.55, "d": 182, "type": "oem"}, {"k": "pipe", "len": 0.8, "d": 59},
+             {"k": "res", "len": 0.35, "d": 103}],
+    "tips": {"n": 2, "len": 0.2, "d": 62}
+  },
+  "v8-muscle-single": {
+    "name": "V8 muscle car: wide pipe, muffler, resonator in the tailpipe, one outlet",
+    "line": [{"k": "pipe", "len": 1.0, "d": 75}, {"k": "muffler", "len": 0.55, "d": 234, "type": "oem"}, {"k": "pipe", "len": 0.8, "d": 75},
+             {"k": "res", "len": 0.35, "d": 132}],
+    "tips": {"n": 1, "len": 0.2, "d": 79}
+  },
+  "v8-offroad-single": {
+    "name": "V8 off-roader: catalytic converter, long pipe, big muffler high under the body, one outlet",
+    "line": [{"k": "pipe", "len": 0.7, "d": 69}, {"k": "cat", "len": 0.35, "d": 142}, {"k": "pipe", "len": 1.5, "d": 69},
+             {"k": "muffler", "len": 0.6, "d": 250}, {"k": "pipe", "len": 1.0, "d": 69}],
+    "tips": {"n": 1, "len": 0.2, "d": 76}
+  },
+  "v8-open-headers": {
+    "name": "Hot rod: eight short open pipes, no muffler",
+    "line": [],
+    "tips": {"n": 8, "len": 0.04, "d": 51}
+  },
+  "v8-open-single": {
+    "name": "V8 buggy: collector and a short open pipe, no muffler, one outlet",
+    "line": [{"k": "pipe", "len": 0.5, "d": 69}],
+    "tips": {"n": 1, "len": 0.3, "d": 76}
+  },
+  "v8-pickup-dual": {
+    "name": "V8 pickup: long pipe, one muffler, plain tailpipe, two outlets",
+    "dual": "h",
+    "line": [{"k": "pipe", "len": 0.5, "d": 54}, {"k": "cat", "len": 0.3, "d": 111}, {"k": "pipe", "len": 1.5, "d": 54},
+             {"k": "muffler", "len": 0.55, "d": 163}, {"k": "pipe", "len": 0.7, "d": 54}],
+    "tips": {"n": 2, "len": 0.2, "d": 54}
+  },
+  "v8-pickup-single": {
+    "name": "V8 pickup: long pipe, one muffler, plain tailpipe, one outlet",
+    "line": [{"k": "pipe", "len": 0.5, "d": 74}, {"k": "cat", "len": 0.3, "d": 151}, {"k": "pipe", "len": 1.5, "d": 74},
+             {"k": "muffler", "len": 0.55, "d": 221}, {"k": "pipe", "len": 0.7, "d": 74}],
+    "tips": {"n": 1, "len": 0.2, "d": 74}
+  },
+  "v8-race-dual": {
+    "name": "V8 race car: collectors into side pipes, no muffler, two outlets",
+    "dual": "true",
+    "line": [{"k": "pipe", "len": 0.9, "d": 54}],
+    "tips": {"n": 2, "len": 0.1, "d": 54}
+  },
+  "v8-sedan-single": {
+    "name": "V8 sedan: catalytic converter, centre resonator, big rear muffler, one outlet",
+    "line": [{"k": "pipe", "len": 0.4, "d": 63}, {"k": "cat", "len": 0.35, "d": 130}, {"k": "pipe", "len": 1.0, "d": 63},
+             {"k": "res", "len": 0.4, "d": 111}, {"k": "pipe", "len": 1.0, "d": 63}, {"k": "muffler", "len": 0.55, "d": 222}],
+    "tips": {"n": 1, "len": 0.15, "d": 63}
+  },
+  "v8-sport-dual": {
+    "name": "V8 sports car: catalytic converter, resonator, sports muffler, two outlets",
+    "dual": "h",
+    "line": [{"k": "pipe", "len": 0.35, "d": 54}, {"k": "cat", "len": 0.3, "d": 111}, {"k": "pipe", "len": 1.1, "d": 54},
+             {"k": "res", "len": 0.3, "d": 95}, {"k": "pipe", "len": 0.9, "d": 54}, {"k": "muffler", "len": 0.45, "d": 184}],
+    "tips": {"n": 2, "len": 0.12, "d": 68}
+  },
+  "v8-sport-single": {
+    "name": "V8 sports car: catalytic converter, resonator, sports muffler, one outlet",
+    "line": [{"k": "pipe", "len": 0.35, "d": 63}, {"k": "cat", "len": 0.3, "d": 130}, {"k": "pipe", "len": 1.1, "d": 63},
+             {"k": "res", "len": 0.3, "d": 111}, {"k": "pipe", "len": 0.9, "d": 63}, {"k": "muffler", "len": 0.45, "d": 215}],
+    "tips": {"n": 1, "len": 0.12, "d": 79}
+  },
+  "v8-super-dual": {
+    "name": "V8 supercar: catalytic converter, short pipe, wide muffler across the back, two outlets",
+    "dual": "x",
+    "line": [{"k": "pipe", "len": 0.35, "d": 54}, {"k": "cat", "len": 0.3, "d": 111}, {"k": "pipe", "len": 0.8, "d": 54},
+             {"k": "muffler", "len": 0.5, "d": 184}],
+    "tips": {"n": 2, "len": 0.13, "d": 65}
+  },
+  "v8-super-single": {
+    "name": "V8 supercar: catalytic converter, short pipe, wide muffler across the back, one outlet",
+    "line": [{"k": "pipe", "len": 0.35, "d": 69}, {"k": "cat", "len": 0.3, "d": 142}, {"k": "pipe", "len": 0.8, "d": 69},
+             {"k": "muffler", "len": 0.5, "d": 236}],
+    "tips": {"n": 1, "len": 0.13, "d": 83}
+  },
+  "v8-utility-single": {
+    "name": "V8 work machine: a short pipe and one box muffler, one outlet",
+    "line": [{"k": "pipe", "len": 0.5, "d": 74}, {"k": "muffler", "len": 0.6, "d": 250, "type": "oem"}, {"k": "pipe", "len": 0.4, "d": 74}],
+    "tips": {"n": 1, "len": 0.15, "d": 74}
+  },
+  "v8-van-single": {
+    "name": "V8 van: long pipe under the floor, one big muffler, one outlet",
+    "line": [{"k": "pipe", "len": 0.5, "d": 69}, {"k": "cat", "len": 0.3, "d": 142}, {"k": "pipe", "len": 1.7, "d": 69},
+             {"k": "muffler", "len": 0.6, "d": 229}, {"k": "pipe", "len": 0.6, "d": 69}],
+    "tips": {"n": 1, "len": 0.15, "d": 69}
+  },
+  "diesel-i3-farm-single": {
+    "name": "Inline-three diesel farm machine: short muffler, upright pipe with a rain cap, one outlet",
+    "line": [{"k": "pipe", "len": 0.3, "d": 64}, {"k": "muffler", "len": 0.4, "d": 153}, {"k": "pipe", "len": 0.8, "d": 64}],
+    "tips": {"n": 1, "len": 0.1, "d": 64}
+  },
+  "diesel-i4-pickup-single": {
+    "name": "Inline-four diesel pickup: long pipe, one muffler, plain tailpipe, one outlet",
+    "line": [{"k": "pipe", "len": 0.5, "d": 59}, {"k": "pipe", "len": 1.5, "d": 59}, {"k": "muffler", "len": 0.55, "d": 178},
+             {"k": "pipe", "len": 0.7, "d": 59}],
+    "tips": {"n": 1, "len": 0.2, "d": 59}
+  },
+  "diesel-i4-van-single": {
+    "name": "Inline-four diesel van: long pipe under the floor, one big muffler, one outlet",
+    "line": [{"k": "pipe", "len": 0.5, "d": 59}, {"k": "pipe", "len": 1.7, "d": 59}, {"k": "muffler", "len": 0.6, "d": 196},
+             {"k": "pipe", "len": 0.6, "d": 59}],
+    "tips": {"n": 1, "len": 0.15, "d": 59}
+  },
+  "diesel-i6-stack-single": {
+    "name": "Inline-six diesel truck: big muffler behind the cab, tall chrome stack, one outlet",
+    "line": [{"k": "pipe", "len": 1.5, "d": 116}, {"k": "muffler", "len": 0.9, "d": 278}, {"k": "pipe", "len": 1.8, "d": 116}],
+    "tips": {"n": 1, "len": 0.3, "d": 116}
+  },
+  "diesel-i6-truck-single": {
+    "name": "Inline-six diesel truck or bus: long pipe, big box muffler, short tailpipe, one outlet",
+    "line": [{"k": "pipe", "len": 2.3, "d": 116}, {"k": "muffler", "len": 1.0, "d": 324}, {"k": "pipe", "len": 1.0, "d": 116}],
+    "tips": {"n": 1, "len": 0.2, "d": 116}
+  },
+  "diesel-v8-armour-single": {
+    "name": "V8 diesel heavy machine: big muffler, short pipe through the body, one outlet",
+    "line": [{"k": "pipe", "len": 0.8, "d": 127}, {"k": "muffler", "len": 0.9, "d": 331}, {"k": "pipe", "len": 0.4, "d": 127}],
+    "tips": {"n": 1, "len": 0.15, "d": 140}
+  },
+  "diesel-v8-pickup-single": {
+    "name": "V8 diesel pickup: long pipe, one muffler, plain tailpipe, one outlet",
+    "line": [{"k": "pipe", "len": 0.5, "d": 88}, {"k": "pipe", "len": 1.5, "d": 88}, {"k": "muffler", "len": 0.55, "d": 265},
+             {"k": "pipe", "len": 0.7, "d": 88}],
+    "tips": {"n": 1, "len": 0.2, "d": 88}
+  },
+  "diesel-v8-stack-dual": {
+    "name": "V8 diesel truck: big muffler behind the cab, tall chrome stack, two outlets",
+    "dual": "true",
+    "line": [{"k": "pipe", "len": 1.5, "d": 99}, {"k": "muffler", "len": 0.9, "d": 238}, {"k": "pipe", "len": 1.8, "d": 99}],
+    "tips": {"n": 2, "len": 0.3, "d": 99}
+  },
+  "diesel-v8-stack-single": {
+    "name": "V8 diesel truck: big muffler behind the cab, tall chrome stack, one outlet",
+    "line": [{"k": "pipe", "len": 1.5, "d": 117}, {"k": "muffler", "len": 0.9, "d": 281}, {"k": "pipe", "len": 1.8, "d": 117}],
+    "tips": {"n": 1, "len": 0.3, "d": 117}
+  },
+  "diesel-v8-truck-single": {
+    "name": "V8 diesel truck or bus: long pipe, big box muffler, short tailpipe, one outlet",
+    "line": [{"k": "pipe", "len": 2.3, "d": 127}, {"k": "muffler", "len": 1.0, "d": 356}, {"k": "pipe", "len": 1.0, "d": 127}],
+    "tips": {"n": 1, "len": 0.2, "d": 127}
+  },
+  "diesel-v8-van-single": {
+    "name": "V8 diesel van: long pipe under the floor, one big muffler, one outlet",
+    "line": [{"k": "pipe", "len": 0.5, "d": 88}, {"k": "pipe", "len": 1.7, "d": 88}, {"k": "muffler", "len": 0.6, "d": 291},
+             {"k": "pipe", "len": 0.6, "d": 88}],
+    "tips": {"n": 1, "len": 0.15, "d": 88}
+  },
+
+  "_tuning": "the game's tuning parts",
+  "sultan-alien": {
+    "name": "Wheel Arch Angels Alien: no cat, no resonator, wide pipe, short straight-through muffler, huge single tip (deep, boomy, pops)",
+    "line": [{"k": "pipe", "len": 0.35, "d": 63}, {"k": "pipe", "len": 0.3, "d": 63}, {"k": "pipe", "len": 1.5, "d": 76},
+             {"k": "pipe", "len": 1.1, "d": 76}, {"k": "muffler", "len": 0.38, "d": 170, "type": "straight"}],
+    "tips": {"n": 1, "len": 0.26, "d": 120},
+    "gainScale": 0.8,
+    "soundTone": {"roar": 0.52, "bright": 0.95}
+  },
+  "sultan-xflow": {
+    "name": "Wheel Arch Angels X-Flow: no cat, no resonator, short sport muffler, twin tips (raspy, high)",
+    "line": [{"k": "pipe", "len": 0.35, "d": 63}, {"k": "pipe", "len": 0.3, "d": 63}, {"k": "pipe", "len": 1.2, "d": 65},
+             {"k": "pipe", "len": 0.9, "d": 65}, {"k": "muffler", "len": 0.28, "d": 140, "type": "straight"}],
+    "tips": {"n": 2, "len": 0.1, "d": 70},
+    "gainScale": 1.25,
+    "soundTone": {"bright": 1.25, "roar": 0.3}
+  },
+  "waa-alien": {
+    "name": "Wheel Arch Angels Alien: no cat, no resonator, wide pipe, short muffler, one huge tip (deep, pops)",
+    "base": "stock",
+    "mufflerType": "straight",
+    "drop": ["cat", "res", "premuffler"],
+    "pipeScale": 1.2,
+    "mufflerScale": [0.8, 0.85],
+    "tips": {"n": 1, "d": 115},
+    "gainScale": 0.95
+  },
+  "waa-xflow": {
+    "name": "Wheel Arch Angels X-Flow: no cat, no resonator, a short sport muffler, twin tips (raspy, high)",
+    "base": "stock",
+    "mufflerType": "straight",
+    "drop": ["cat", "res", "premuffler"],
+    "pipeScale": 1.05,
+    "mufflerScale": [0.6, 0.7],
+    "tips": {"n": 2, "d": 70},
+    "gainScale": 1.15
+  },
+  "loco-low-1": {
+    "name": "Loco Low part 1: no cat, chrome twin pipes, glasspack instead of the muffler",
+    "base": "stock",
+    "mufflerType": "straight",
+    "drop": ["cat", "res", "premuffler"],
+    "mufflerScale": [0.8, 0.4],
+    "tips": {"n": 2},
+    "tipScale": 1.1,
+    "gainScale": 1.15
+  },
+  "loco-low-2": {
+    "name": "Loco Low part 2: no cat, big chrome single pipe, short straight-through muffler",
+    "base": "stock",
+    "mufflerType": "straight",
+    "drop": ["cat", "res", "premuffler"],
+    "pipeScale": 1.12,
+    "mufflerScale": [0.6, 0.65],
+    "tips": {"n": 1, "len": 0.4},
+    "tipScale": 1.4
+  },
+  "tf-small": {
+    "name": "Transfender exh_b_s: no cat, no resonator, the stock final muffler, small sport tip",
+    "base": "stock",
+    "mufflerType": "turbo",
+    "drop": ["cat", "res", "premuffler"],
+    "tips": {"n": 1, "len": 0.15},
+    "tipScale": 1.1
+  },
+  "tf-medium": {
+    "name": "Transfender exh_b_m: no cat, no resonator, medium tip",
+    "base": "stock",
+    "mufflerType": "turbo",
+    "drop": ["cat", "res", "premuffler"],
+    "tipScale": 1.2
+  },
+  "tf-large": {
+    "name": "Transfender exh_b_l: no cat, no resonator, straight-through muffler, large tip",
+    "base": "stock",
+    "mufflerType": "straight",
+    "drop": ["cat", "res", "premuffler"],
+    "pipeScale": 1.1,
+    "mufflerScale": [0.8, 0.75],
+    "tipScale": 1.35
+  },
+  "tf-twin": {
+    "name": "Transfender exh_b_t: no cat, no resonator, sport muffler, twin tips",
+    "base": "stock",
+    "mufflerType": "straight",
+    "drop": ["cat", "res", "premuffler"],
+    "mufflerScale": [0.85, 0.85],
+    "tips": {"n": 2},
+    "tipScale": 0.9
+  },
+  "tf-upswept": {
+    "name": "Transfender exh_b_ts: no cat, no resonator, short straight-through muffler, twin upswept tips",
+    "base": "stock",
+    "mufflerType": "straight",
+    "drop": ["cat", "res", "premuffler"],
+    "pipeScale": 1.1,
+    "mufflerScale": [0.7, 0.7],
+    "tips": {"n": 2, "len": 0.3},
+    "tipScale": 0.95
+  }
+}

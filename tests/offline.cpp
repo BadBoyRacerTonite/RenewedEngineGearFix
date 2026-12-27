@@ -13,9 +13,9 @@
 #include <string>
 #include <vector>
 
-#include "../src/catalog.h"
-#include "../src/gearbox.h"
-#include "../src/render.h"
+#include "catalog.h"
+#include "gearbox.h"
+#include "render.h"
 #include "grw/car_spec.h"
 #include "grw/dsp.h"
 #include "grw/engine_synth.h"
@@ -105,9 +105,11 @@ int main(int argc, char** argv) {
   const bool liftRun = mode == "lift";
   const bool driveRun = mode == "drive";
   const bool limitRun = mode == "limit";
-  const re::Catalog cat = re::LoadCatalog(argv[1], {}, {}, &LogStdout);
   std::string car = argv[2], part;
   if (const size_t c = car.find(':'); c != std::string::npos) part = car.substr(c + 1), car.resize(c);
+  std::map<std::string, int> gearCount;  // RE_GEARS=6: as [Gears] of the ini
+  if (const char* g = getenv("RE_GEARS")) gearCount[car] = atoi(g);
+  const re::Catalog cat = re::LoadCatalog(argv[1], {}, {}, &LogStdout, getenv("RE_PACK") ? getenv("RE_PACK") : re::kDefaultPack, gearCount);  // RE_PACK=Vanilla
   auto it = cat.vehicles.find(car);
   if (it == cat.vehicles.end()) { printf("car %s has no engine in the catalog\n", car.c_str()); return 1; }
   int prof = it->second.stock;
@@ -135,6 +137,9 @@ int main(int argc, char** argv) {
          re::BoxName(gs.kind), gs.upTime, gs.downTime, gs.slip, gs.stall);
   printf("  style: up-shifts at %.0f-%.0f rpm, lock-up from gear %d, blip %d (%.2f L, %.3f kg m2, hang %.1f)\n",
          gs.upLight * gs.redline, gs.upFull * gs.redline, gs.lockupGear, int(gs.blip), gs.displacement, gs.inertia, gs.hang);
+  printf("  gears:");
+  for (double r : gs.ratios) printf(" %.2f", r);
+  printf("\n");
   gs.finalDrive = sp->finalDrive;
   for (const auto& p : sp->torqueCurve) gs.torque.push_back({p[0], p[1]});
   gs.turbo = sp->turbo;
@@ -170,7 +175,7 @@ int main(int argc, char** argv) {
   LARGE_INTEGER qf, q0, q1;
   QueryPerformanceFrequency(&qf);
   QueryPerformanceCounter(&q0);
-  grw::EngineSynth synth(*sp, sr, 1234);
+  grw::EngineSynth synth(*sp, sr, getenv("RE_SEED") ? atoi(getenv("RE_SEED")) : 1234);  // RE_SEED: two seeds, the difference is the noise
   QueryPerformanceCounter(&q1);
   printf("synth init %.1f ms\n", double(q1.QuadPart - q0.QuadPart) * 1000 / double(qf.QuadPart));
   synth.logAfterfire = getenv("RE_AFLOG") != nullptr || popRun;  // RE_AFLOG: the pops (time, amplitude, zone) in a csv
@@ -222,7 +227,8 @@ int main(int argc, char** argv) {
 
   // scenario (s): idle 1, full throttle to 22, lift 3, half throttle 4, full again (kickdown) 4, brake to 0
   const double tickDt = 1.0 / 30;  // Renewed120: 30 Hz logic
-  const double total = popRun ? 11 : idleRun ? 10 : liftRun ? 13 : limitRun ? 9 : 48;
+  const double full = popRun ? 11 : idleRun ? 10 : liftRun ? 13 : limitRun ? 9 : 48;
+  const double total = getenv("RE_SECONDS") ? std::min(full, std::max(1.0, atof(getenv("RE_SECONDS")))) : full;  // RE_SECONDS: stop early
   const int blk = 120;
   const bool driveOnly = getenv("RE_DRIVEONLY") != nullptr;
   std::vector<float> wav;
@@ -237,6 +243,7 @@ int main(int argc, char** argv) {
   re::GearboxOut o;
   grw::EngineParams P, C;
   bool cInit = false;
+  const double hold = getenv("RE_HOLD") ? atof(getenv("RE_HOLD")) : 0;
   int lastShift = 0, gearPrinted = 0;
   double synthTime = 0;
   double peak = 0, sumsq = 0;
@@ -335,6 +342,8 @@ int main(int argc, char** argv) {
       }
       P.rpm = o.rpm; P.throttle = o.throttle; P.load = o.load; P.gload = o.load; P.gear = o.synthGear;
       P.outRev = o.outRev; P.limiter = o.limiter; P.speed = v * 50; P.ambient = 20;
+      // RE_HOLD=<rpm>: full gas at this engine speed until 3 s, then the foot off at the same speed: steady sounds
+      if (hold > 0) P.rpm = hold, P.throttle = tt < 3, P.load = tt < 3 ? 1 : -0.45, P.gload = P.load, P.limiter = false, P.speed = 30;
       nextTick += tickDt;
     }
     if (driveOnly) { t += double(blk) / sr; continue; }  // RE_DRIVEONLY: no sound, only the csv

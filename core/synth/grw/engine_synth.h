@@ -132,6 +132,9 @@ class EngineSynth {
   // what a cycle leaves for the exhaust: unburnt fuel, oxygen, gas temperature (K), how late it burns, gas (charges)
   struct AfCharge { double f = 0, o = 0, T = 800, late = 0, n = 0; bool burn = false; };
   bool afEvent(bool sparkOK, double thrT, AfCharge& ch);
+  double ovrDraw(int kind);  // 0: fuel or not, 1: a misfire or not
+  double ovrU_[2][24] = {}, ovrTurn_ = 1;
+  int ovrSlot_ = 0;
   void afRelease(const AfCharge& ch);
   // ---- simulated cylinders (cylinders.h): diesels, rotaries and two-strokes
   void setCylGas();
@@ -231,6 +234,10 @@ class EngineSynth {
   double SR;
   int cyl;
   bool rotary, diesel, brap, turbo, turboParallel;
+  // "detail" in the engine sheet: its intake's level and pitch, its bare engine's noise and pitch, its chain
+  double bikeIn_ = 1, bikeBox_ = 1, bikeMech_ = 1, bikeTone_ = 1, bikeJet_ = 1, chainK_ = 0, chainPh_ = 0, chainA_ = 0;
+  synth::SVF chainF_, chainF2_;
+  double chainSample();
   bool twoStroke = false;  // one firing per turn, four-stroking at light load
   double idle;
   std::array<double, 2> spool;
@@ -302,7 +309,10 @@ class EngineSynth {
   bool hasBlower = false;
   std::vector<double> fireAt;  // uneven firing, the share of the cycle where each event comes
   double blowerRatio = 0, blowerLobes = 0, blowerK = 1, blowPh = 0;
-  synth::SVF blowF;
+  synth::SVF blowF, blowF2_;
+  double blowOut_ = 0, blowDc_ = 0, blowLp_ = 0, blowLpA_ = 0.2, blowLvl_ = 0, blowAtk_ = 10, blowAmp_ = 1;
+  int blowAt_ = -1;
+  double blowerSample(bool ctl);
   double lopeK = 0;  // soundTone.lope: choppy idle of piston engines with a big cam overlap (0 = none)
   double idleAir_ = 0, idleOn_ = 0;  // more manifold pressure (share of outside) for the idle, and how much applies
   double exTrim_ = 1, satTop_ = 1;  // a tuning line: its level set under the output's ceiling, and that ceiling
@@ -356,6 +366,18 @@ class EngineSynth {
   std::vector<AfElem> afElems;
   double afTipD = 60, afBodyF = 120;
   synth::Junction* intakeJ = nullptr;
+
+  // the sheet's "voice": the tone curve of the whole engine, one at idle and one from there up (dB in seven octaves,
+  // 100 Hz to 6.4 kHz), on each output (exhaust, intake, block, cabin)
+  static constexpr int kVoice = 7;
+  struct VoiceBand { double a1 = 0, g = 0, k = 1; double s[4][2] = {}; };
+  void voiceStep(int n);
+  double voice(double x, int out);
+  bool voiceOn_ = false;
+  double voFull_[kVoice + 1] = {}, voIdle_[kVoice + 1] = {};  // (the last: the level)
+  double voGain_[kVoice + 1] = {}, voInc_[kVoice + 1] = {}, voW_ = 1;
+  double voLift_ = 0;  // the level foot off, against the pull's
+  VoiceBand vo_[kVoice];
 };
 
 }  // namespace grw

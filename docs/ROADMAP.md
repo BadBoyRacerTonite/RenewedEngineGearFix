@@ -92,7 +92,7 @@ sounds realistic too.
 - **Second try.** The user asked for a free rev to the limiter with the handbrake held: added. Shifts sounded like a
   US automatic, so the Sport style (dual clutch, flat shifts, blips) is now the default.
 - **Web render.** The user asked for the simulator's web audio model. The synth was already its line-by-line twin; the
-  web client's render around it (cabin and outside mixes) was ported to `src/render.cpp`.
+  web client's render around it (cabin and outside mixes) was ported to `core/render.cpp`.
 - **Third try.** A crash when spawning the Sultan: the model-info table was read as a pointer to the array instead of
   the array. That is fixed, and an exception guard was added. The outside sound was unnatural (intake 37 dB below the
   exhaust, Doppler), so the outside mix was rebuilt the GTA way: one distance for the car, no Doppler, no ground
@@ -362,3 +362,6 @@ sounds realistic too.
 - **The bench's sound.** The author's engine bench plugged in as the sound of the petrol four-strokes. Against the bench
   itself: within ~2 dB per band on the gas. 126 tuned pairs: over the output's knee 0.2 % of the time (1.5 % before). Tried
   in game: the diesels and the pops were better before, so both are back on the older sound.
+- **Two packs (0.5.0).** Asked by the players: the wrong engine in some cars, a sound too much like a racing game. 98 engines
+  written from the cars' real-life equivalents, 56 from the engines modelled in the game's cars and the measured tone of
+  their original sounds. All cars of both packs rendered: finite, at most 11 % of a core. To check in game.

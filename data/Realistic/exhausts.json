@@ -1,5 +1,5 @@
 {
-  "_readme": "Exhaust lines (cat-back: from the turbo or the headers to the tips). A line is either complete (line + tips) or a change of the car's stock line (base: stock). Field reference: docs/DATA_FORMAT.md. Which tuning part uses which line: data/vehicles.json, docs/EXHAUSTS.md.",
+  "_readme": "Exhaust lines (cat-back: from the turbo or the headers to the tips). A line is either complete (line + tips) or a change of the car's stock line (base: stock). Field reference: docs/DATA_FORMAT.md. Which tuning part uses which line: vehicles.json of each pack, docs/EXHAUSTS.md.",
 
   "sultan-stock": {
     "name": "Stock: cat, resonator, muffler, single tip",

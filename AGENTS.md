@@ -1,7 +1,7 @@
 # Notes for AI agents
 
 - **To add or change an engine**, follow [docs/AI_ENGINE_GUIDE.md](docs/AI_ENGINE_GUIDE.md). Engines, exhaust lines
-  and cars are data (`data/*.json`): no C++ change is needed for them.
+  and cars are data (`data/`, one folder per pack): no C++ change is needed for them.
 - Every field is described in [docs/DATA_FORMAT.md](docs/DATA_FORMAT.md). How the plugin works, with the game's
   addresses, is in [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
 - **Build:** Visual Studio 2022, 32-bit only:

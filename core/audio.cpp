@@ -1,8 +1,5 @@
 #include "audio.h"
 
-#include <windows.h>
-#include <xaudio2.h>
-
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -22,11 +19,8 @@ namespace re {
 
 namespace {
 
-constexpr int kChannels = 2;
-constexpr int kBlock = 120;           // synth block (2.5 ms at 48 kHz)
-constexpr int kBufBlocks = 4;         // one XAudio2 buffer = 4 blocks (10 ms)
-constexpr int kQueued = 3;            // buffers kept queued (~30 ms)
-constexpr int kBuffers = kQueued + 1;
+constexpr int kChannels = kAudioChannels;
+constexpr int kBlock = kAudioBlock;           // synth block (2.5 ms at 48 kHz)
 
 const std::vector<grw::CarSpec>* g_profiles = nullptr;
 AudioHooks g_hooks;
@@ -34,35 +28,9 @@ double g_volume = 0.6;
 int g_sr = 48000;
 
 std::mutex g_m;
-double g_cpu = 0;
+double g_cpu = 0, g_cpuAcc = 0, g_cpuSpan = 0;
 
-double g_qpcFreq = 0;
-double Now() {
-  LARGE_INTEGER c;
-  QueryPerformanceCounter(&c);
-  return double(c.QuadPart) / g_qpcFreq;
-}
-
-void Log(const char* msg) {
-  if (g_hooks.log) g_hooks.log("%s", msg);
-}
-
-struct VoiceCb : IXAudio2VoiceCallback {
-  HANDLE ev = CreateEventW(nullptr, FALSE, FALSE, nullptr);
-  void STDMETHODCALLTYPE OnBufferEnd(void*) override { SetEvent(ev); }
-  void STDMETHODCALLTYPE OnVoiceProcessingPassStart(UINT32) override {}
-  void STDMETHODCALLTYPE OnVoiceProcessingPassEnd() override {}
-  void STDMETHODCALLTYPE OnStreamEnd() override {}
-  void STDMETHODCALLTYPE OnBufferStart(void*) override {}
-  void STDMETHODCALLTYPE OnLoopEnd(void*) override {}
-  void STDMETHODCALLTYPE OnVoiceError(void*, HRESULT) override { SetEvent(ev); }
-};
-struct EngineCb : IXAudio2EngineCallback {
-  volatile LONG failed = 0;
-  void STDMETHODCALLTYPE OnProcessingPassStart() override {}
-  void STDMETHODCALLTYPE OnProcessingPassEnd() override {}
-  void STDMETHODCALLTYPE OnCriticalError(HRESULT) override { InterlockedExchange(&failed, 1); }
-};
+double Now() { return AudioNow(); }
 
 // ---- voices: one per car that sounds. The game thread writes the frames (g_m), the audio thread owns the rest.
 constexpr int kVoices = 20;
@@ -139,6 +107,7 @@ struct HalfBus {
 };
 HalfBus g_half;
 int g_sounding = 0;
+std::map<int, int> g_bad;  // audio thread: synths thrown away, per profile (3 of one: it is not built again)
 
 // ---- synths are built on demand on a worker thread: the level calibration takes 30-80 ms, too long for the audio
 // thread, and building every car's every exhaust line at start-up would take far too long. A synth has its own state,
@@ -163,32 +132,6 @@ void WantLocked(int profile, bool first) {  // g_bm held
   else g_want.push_back(profile);
 }
 
-DWORD WINAPI BuildThread(LPVOID) {
-  SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
-  grw::flushDenormals();
-  for (;;) {
-    int p;
-    unsigned n;
-    {
-      std::unique_lock<std::mutex> lk(g_bm);
-      g_bcv.wait(lk, [] { return !g_want.empty(); });
-      p = g_want.front();
-      g_want.pop_front();
-      n = g_builds++;
-    }
-    const double t0 = Now();
-    const size_t id = size_t(p & ~kLight);
-    const bool light = (p & kLight) != 0;
-    // each copy its own seed: two cars of the same model do not sound exactly alike
-    auto s = std::make_unique<grw::EngineSynth>((*g_profiles)[id], light ? g_sr / 2.0 : double(g_sr), 1234u + unsigned(id) + 7919u * n);
-    if (g_hooks.log) g_hooks.log("synth '%s'%s ready in %.0f ms", (*g_profiles)[id].id.c_str(), light ? " (light)" : "", (Now() - t0) * 1000);
-    std::lock_guard<std::mutex> lk(g_bm);
-    g_pending[p]--;
-    g_held[p]++;
-    g_built.emplace(p, std::move(s));
-  }
-}
-
 /** a synth of this profile for a voice: an idle one, a freshly built one, or null while one is built */
 std::unique_ptr<grw::EngineSynth> TakeSynth(int profile, std::map<int, int>& waiting) {
   for (size_t i = 0; i < g_idle.size(); i++)
@@ -197,6 +140,7 @@ std::unique_ptr<grw::EngineSynth> TakeSynth(int profile, std::map<int, int>& wai
       g_idle.erase(g_idle.begin() + long(i));
       return e;
     }
+  if (const auto bad = g_bad.find(profile); bad != g_bad.end() && bad->second >= 3) return nullptr;
   std::lock_guard<std::mutex> lk(g_bm);
   auto b = g_built.find(profile);
   if (b != g_built.end()) {
@@ -374,11 +318,29 @@ bool RenderVoice(Voice& R, float* out, int n, bool silent, std::map<int, int>& w
   for (int i = 0; i < 2; i++) {
     if (!R.eng[i]) continue;
     grw::EngineParams P = C;
+    const int m = (i ? n / 2 : n) * kChannels;
     R.mix[i]->render(*R.eng[i], P, pose, vol * std::sqrt(R.part[i]), g_scratch, i ? n / 2 : n);
+    // a synth gone wrong (a bad number in a data file) would silence every car for good: it is thrown away, not pooled
+    float sum = 0;
+    for (int k = 0; k < m; k++) sum += g_scratch[k];
+    if (!std::isfinite(sum)) {
+      const int p = R.profile + (i ? kLight : 0);
+      if (g_hooks.log) g_hooks.log("synth '%s' went wrong: %s", (*g_profiles)[size_t(R.profile)].id.c_str(), g_bad[p] < 2 ? "started again" : "given up");
+      g_bad[p]++;
+      R.eng[i].reset();
+      R.mix[i].reset();
+      R.part[i] = 0;
+      R.flameEng = nullptr;
+      std::lock_guard<std::mutex> lk(g_bm);
+      g_held[p]--;
+      continue;
+    }
     float* to = i ? g_half.in() : out;
-    for (int k = 0; k < (i ? n / 2 : n) * kChannels; k++) to[k] += g_scratch[k];
+    for (int k = 0; k < m; k++) to[k] += g_scratch[k];
     if (i) g_half.tail = 2;
   }
+  if (!R.eng[0] && !R.eng[1]) return true;  // (both gone wrong)
+  eng = R.eng[L] ? R.eng[L].get() : R.eng[1 - L].get();
   if (b.telemetry) PublishTelemetry(*eng, R.profile, now);
   if (R.flameEng != eng) {
     R.flameEng = eng;
@@ -428,75 +390,32 @@ void RenderBlock(float* out, int n) {
   g_sounding = sounding;
 }
 
-using CreateFn = HRESULT(WINAPI*)(IXAudio2**, UINT32, XAUDIO2_PROCESSOR);
+}  // namespace
 
-DWORD WINAPI AudioThread(LPVOID) {
-  SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);
+void AudioBuildLoop() {
   grw::flushDenormals();
-  CoInitializeEx(nullptr, COINIT_MULTITHREADED);
-  HMODULE dll = LoadLibraryW(L"xaudio2_9.dll");
-  CreateFn create = dll ? reinterpret_cast<CreateFn>(GetProcAddress(dll, "XAudio2Create")) : nullptr;
-  if (!create) {
-    Log("XAudio2 2.9 not found (xaudio2_9.dll): no engine sound");
-    return 0;
-  }
-  static float bufs[kBuffers][kBlock * kBufBlocks * kChannels];
-  for (int attempt = 0;; attempt++) {
-    IXAudio2* xa = nullptr;
-    IXAudio2MasteringVoice* master = nullptr;
-    IXAudio2SourceVoice* src = nullptr;
-    VoiceCb vcb;
-    EngineCb ecb;
-    HRESULT hr = create(&xa, 0, XAUDIO2_DEFAULT_PROCESSOR);
-    if (SUCCEEDED(hr)) xa->RegisterForCallbacks(&ecb);
-    if (SUCCEEDED(hr)) hr = xa->CreateMasteringVoice(&master, XAUDIO2_DEFAULT_CHANNELS, XAUDIO2_DEFAULT_SAMPLERATE, 0, nullptr, nullptr, AudioCategory_GameEffects);
-    WAVEFORMATEX wf{};
-    wf.wFormatTag = WAVE_FORMAT_IEEE_FLOAT;
-    wf.nChannels = kChannels;
-    wf.nSamplesPerSec = DWORD(g_sr);
-    wf.wBitsPerSample = 32;
-    wf.nBlockAlign = WORD(kChannels * 4);
-    wf.nAvgBytesPerSec = wf.nSamplesPerSec * wf.nBlockAlign;
-    if (SUCCEEDED(hr)) hr = xa->CreateSourceVoice(&src, &wf, 0, 2.0f, &vcb);
-    if (SUCCEEDED(hr)) hr = src->Start();
-    if (FAILED(hr)) {
-      if (g_hooks.log && attempt < 3) g_hooks.log("XAudio2 start failed (0x%08X), retrying", unsigned(hr));
-    } else {
-      if (g_hooks.log) g_hooks.log("XAudio2 on, %d Hz, %d ms buffers", g_sr, kBlock * kBufBlocks * 1000 / g_sr);
-      int next = 0;
-      double cpuAcc = 0, cpuSpan = 0;
-      while (!ecb.failed) {
-        XAUDIO2_VOICE_STATE st;
-        src->GetState(&st, XAUDIO2_VOICE_NOSAMPLESPLAYED);
-        for (UINT32 q = st.BuffersQueued; q < UINT32(kQueued); q++) {
-          float* b = bufs[next];
-          const double t0 = Now();
-          for (int k = 0; k < kBufBlocks; k++) RenderBlock(b + k * kBlock * kChannels, kBlock);
-          cpuAcc += Now() - t0;
-          cpuSpan += double(kBlock * kBufBlocks) / g_sr;
-          if (cpuSpan >= 1.0) {
-            g_cpu = 100 * cpuAcc / cpuSpan;
-            cpuAcc = cpuSpan = 0;
-          }
-          XAUDIO2_BUFFER xb{};
-          xb.AudioBytes = UINT32(sizeof(bufs[0]));
-          xb.pAudioData = reinterpret_cast<const BYTE*>(b);
-          src->SubmitSourceBuffer(&xb);
-          next = (next + 1) % kBuffers;
-        }
-        WaitForSingleObject(vcb.ev, 20);
-      }
-      Log("XAudio2 lost the device: restarting");
+  for (;;) {
+    int p;
+    unsigned n;
+    {
+      std::unique_lock<std::mutex> lk(g_bm);
+      g_bcv.wait(lk, [] { return !g_want.empty(); });
+      p = g_want.front();
+      g_want.pop_front();
+      n = g_builds++;
     }
-    if (src) src->DestroyVoice();
-    if (master) master->DestroyVoice();
-    if (xa) xa->Release();
-    CloseHandle(vcb.ev);
-    Sleep(attempt < 3 ? 500 : 3000);
+    const double t0 = Now();
+    const size_t id = size_t(p & ~kLight);
+    const bool light = (p & kLight) != 0;
+    // each copy its own seed: two cars of the same model do not sound exactly alike
+    auto s = std::make_unique<grw::EngineSynth>((*g_profiles)[id], light ? g_sr / 2.0 : double(g_sr), 1234u + unsigned(id) + 7919u * n);
+    if (g_hooks.log) g_hooks.log("synth '%s'%s ready in %.0f ms", (*g_profiles)[id].id.c_str(), light ? " (light)" : "", (Now() - t0) * 1000);
+    std::lock_guard<std::mutex> lk(g_bm);
+    g_pending[p]--;
+    g_held[p]++;
+    g_built.emplace(p, std::move(s));
   }
 }
-
-}  // namespace
 
 void AudioPrepare(const std::vector<int>& profiles) {
   {
@@ -507,19 +426,22 @@ void AudioPrepare(const std::vector<int>& profiles) {
   g_bcv.notify_one();
 }
 
-bool AudioStart(const std::vector<grw::CarSpec>* profiles, const AudioHooks& hooks, double volume, int sampleRate) {
-  LARGE_INTEGER f;
-  QueryPerformanceFrequency(&f);
-  g_qpcFreq = double(f.QuadPart);
+void AudioSetup(const std::vector<grw::CarSpec>* profiles, const AudioHooks& hooks, double volume, int sampleRate) {
   g_profiles = profiles;
   g_hooks = hooks;
   g_volume = volume;
   g_sr = sampleRate;
-  HANDLE th = CreateThread(nullptr, 0, &AudioThread, nullptr, 0, nullptr);
-  if (!th) return false;
-  CloseHandle(th);
-  if (HANDLE b = CreateThread(nullptr, 0, &BuildThread, nullptr, 0, nullptr)) CloseHandle(b);
-  return true;
+}
+
+void AudioRender(float* out, int blocks) {
+  const double t0 = Now();
+  for (int k = 0; k < blocks; k++) RenderBlock(out + k * kBlock * kChannels, kBlock);
+  g_cpuAcc += Now() - t0;
+  g_cpuSpan += double(kBlock * blocks) / g_sr;
+  if (g_cpuSpan >= 1.0) {
+    g_cpu = 100 * g_cpuAcc / g_cpuSpan;
+    g_cpuAcc = g_cpuSpan = 0;
+  }
 }
 
 int AudioPush(const EngineFrame& f, double* flameEnergy) {
@@ -529,7 +451,7 @@ int AudioPush(const EngineFrame& f, double* flameEnergy) {
   if (!v) {
     if (!f.active || f.dying) return 0;
     for (Voice& x : V) if (!x.used) { v = &x; break; }
-    if (!v) return 0;  // every voice taken: this car keeps the game's sound
+    if (!v) return -1;  // every voice taken: this car keeps the game's sound
     v->used = true;
     v->key = f.key;
     v->flames.store(0);
@@ -557,7 +479,6 @@ int AudioPush(const EngineFrame& f, double* flameEnergy) {
 }
 
 int AudioVoices() { return g_sounding; }
-double AudioNow() { return g_qpcFreq > 0 ? Now() : 0; }
 double AudioCpu() { return g_cpu; }
 
 bool AudioTelemetry(EngineTelemetry& out) {

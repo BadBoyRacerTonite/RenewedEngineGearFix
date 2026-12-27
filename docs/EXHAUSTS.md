@@ -33,6 +33,15 @@ instead of replacing it. A large exhaust on a small four is still a small four w
 | `exh_b_t` | `tf-twin`: no cat or resonator, sport muffler, twin tips | louder, raspier |
 | `exh_b_ts` | `tf-upswept`: no cat or resonator, short straight-through muffler, twin long tips | loudest of the generic parts |
 
+## Each pack has its own lines
+
+The lines are in each pack's `exhausts.json`. The tuning lines are the same in both. The stock lines are not:
+
+- **Realistic**: the exhaust of each car's real-life equivalent. The table below is about this pack.
+- **Vanilla**: named `layout-kind-outlets` after the pack's own engines (`v10-super-dual`, `i4-compact-single`,
+  `diesel-v8-stack-dual`). The pipes are sized by the engine's capacity. One or two outlets, and a stack or not, as in
+  the game's files. A line is only used by engines of its layout: a V10 needs a `v10-` line.
+
 ## Per-car lines
 
 | Car | Stock | Parts | State |

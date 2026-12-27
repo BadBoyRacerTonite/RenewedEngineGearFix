@@ -87,7 +87,7 @@ void PipeEngine::init(const PipeSpec& sp, double sr, uint32_t seed) {
   // the hiss of the jet grows with the square of the flow: right for the bench's two litres, a big engine drowned in it
   jet_ = std::min(1.0, 0.0018 / (Vd_ / e.lines));
   if (jet_ < 1) jet_ *= std::sqrt(jet_);
-  jet_ *= e.turbo ? 0.5 : 0.85;  // (a turbine evens out the pulses: the hiss would stand alone)
+  jet_ *= (e.turbo ? 0.5 : 0.85) * e.jet;  // (a turbine evens out the pulses: the hiss would stand alone)
   tV_.assign(kDeg + 2, 0.f);
   tdV_.assign(kDeg + 2, 0.f);
   const double r = e.stroke / 2000, l = r * 3.4;
@@ -139,8 +139,8 @@ void PipeEngine::init(const PipeSpec& sp, double sr, uint32_t seed) {
     tail_[u].init(e.tail * k, e.pipe, 0.99, K(0.82), 0.25, sr);
   }
   for (auto& t : run_) t.set(350, sr);
-  body_[0].init(720, 6, sr); body_[1].init(1500, 7, sr); body_[2].init(2900, 6, sr);
-  inR_[0].init(150, 2.2, sr); inR_[1].init(420, 2.5, sr); inR_[2].init(1100, 2, sr);
+  body_[0].init(720 * e.mechTone, 6, sr); body_[1].init(1500 * e.mechTone, 7, sr); body_[2].init(2900 * e.mechTone, 6, sr);
+  inR_[0].init(150 * e.airbox, 2.2, sr); inR_[1].init(420 * e.airbox, 2.5, sr); inR_[2].init(1100 * e.airbox, 2, sr);
   for (int i = 0; i < 2; i++) rl_[i] = tip_[i] = tm_[i] = 0;
   pI_ = z0_ = z1_ = tick_ = env_ = 0;
   hp_[0] = hp_[1] = hp_[2] = 0;
@@ -202,6 +202,9 @@ double PipeEngine::cylinders_() {
   if (theta_ >= 720) theta_ -= 720;
   double tq = 0, sumIn = 0, dpB = 0;
   opened = 0;
+  // (each pipe's share of the hiss grows with the engine, as at the tip)
+  const double hiss = 0.05 * e.jet * std::min(1.0, std::sqrt(0.0018 * e.lines / Vd_)) * (0.15 + 0.85 * std::min(1.0, 1.5 * thr_));
+  zV_ += (1.3 * rnd() - zV_) * kZ0_;  // (a breath, not a white hiss: the tip brings out the highs)
   for (size_t c = 0; c < size_t(n_); c++) {
     double th = theta_ - e.fire[c];
     if (th < 0) th += 720;
@@ -244,7 +247,7 @@ double PipeEngine::cylinders_() {
     const double pb = std::sqrt(p / P0), h = 210 * pb * std::sqrt(pb) * hw, Aw = 2 * Ap_ + 4 * V / (e.bore / 1000);
     p -= 0.3 / V * h * Aw * (T - 440) * dt;
     // exhaust valve
-    const double ae = E[i];
+    const double ae = E[i] + (E[i + 1] - E[i]) * f;  // (in steps, they beat with the samples: a faint whistle that dives and climbs again around 4000 rpm)
     const Tube& pr = pri_[c];
     const double b = pr.ob;
     double M = 0;
@@ -252,7 +255,9 @@ double PipeEngine::cylinders_() {
       const double D = p - P0 - 2 * b;
       M = Flow(D, pr.Z, D > 0 ? p / (R * T) : P0 / (R * exT_), ae);
       M = std::min(M, std::min(ae * p * 0.0404 / std::sqrt(T), m * 0.2 / dt));
-      M *= 1 + 0.05 * rnd();
+      // the gas hisses past the valve as the cylinder empties, by its pressure over the port's: an engine that only
+      // pumps air (foot off) hardly does, and what goes back in stays in the cylinder
+      if (D > 0) M *= 1 + hiss * std::min(1.0, D / (0.6 * P0)) * zV_;
       const double dm = M * dt;
       if (M > 0) {
         exT_ += (T * 0.93 - exT_) * dm * 9 / (Vd_ * 500);
@@ -265,7 +270,7 @@ double PipeEngine::cylinders_() {
     }
     pA_[c] = b + pr.Z * M;
     // intake valve
-    const double ai = I[i];
+    const double ai = I[i] + (I[i + 1] - I[i]) * f;
     Tube& ru = run_[c];
     const double a = ru.oa;
     double Mi = 0;
@@ -393,7 +398,8 @@ void PipeEngine::sample(double& ex, double& in, double& mech) {
   // ---- what is heard
   const double n1 = rnd(), inT = ctl_.inside;
   z0_ += (n1 - z0_) * kZ0_;
-  const double jn = (n1 - z0_) * 0.02 * e.damp * jet_;
+  // (off the gas the pulses that stir the flow are gone)
+  const double jn = (n1 - z0_) * 0.02 * e.damp * jet_ * (0.15 + 0.85 * std::min(1.0, 1.5 * thr_));
   double e0 = tip_[0] + jn * tm_[0] * tm_[0] * 9;
   if (e.lines > 1) e0 = 0.5 * (e0 + tip_[1] + jn * tm_[1] * tm_[1] * 9);
   const double dI = (sumIn_ - pI_) / k48_;
@@ -401,13 +407,13 @@ void PipeEngine::sample(double& ex, double& in, double& mech) {
   double inn = inR_[0].run(dI) * 5 + inR_[1].run(dI) * 6 + inR_[2].run(dI) * 4 + dI * 0.25;
   inn *= (0.12 + 0.88 * std::min(1.0, thr_ * 1.3)) * (e.turbo ? 0.3 : 1) * e.intake;
   z1_ += (n1 - z1_) * kZ1_;
-  inn += z1_ * std::fabs(Mth_) * 0.012;
+  inn += z1_ * std::fabs(Mth_) * 0.012 * e.breath;
   tickDeg_ += ctl_.dth;
   if (tickDeg_ >= 90) { tickDeg_ -= 90; tick_ += 0.25 + ctl_.rpm * 4e-5; }
   tick_ *= kTick_;
   const double mx = dpB_ * 1e-7 + tick_ * n1 * 0.004;
   const double me = body_[0].run(mx) * 7 + body_[1].run(mx) * 8 + body_[2].run(mx) * 7;
-  double v[3] = {e0 * 7.2 * (1 - 0.5 * inT), inn * 0.85 * (0.62 + 0.88 * inT), me * 0.055 * (0.5 + 0.25 * inT)}, sum = 0;
+  double v[3] = {e0 * 7.2 * (1 - 0.5 * inT), inn * 0.85 * (0.62 + 0.88 * inT), me * 0.055 * (0.5 + 0.25 * inT) * e.mech}, sum = 0;
   for (int i = 0; i < 3; i++) { hp_[i] += (v[i] - hp_[i]) * kHp_; v[i] -= hp_[i]; sum += v[i]; }
   // the compressor: a quiet idle comes up, as the ear does it, and the loudest cracks round off
   const double pk = std::fabs(sum);

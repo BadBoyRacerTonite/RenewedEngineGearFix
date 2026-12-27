@@ -1,5 +1,96 @@
 # Changelog
 
+## 0.5.0
+
+You can now choose between two packs of engines: **Realistic** or **Vanilla**. Almost every car sounds different from 0.4.1.
+
+### What's new for players
+
+**Two packs.** Set `Pack=Realistic` or `Pack=Vanilla` in `RenewedEngine.ini`. Each pack covers all 154 cars, bikes and trucks,
+with its own engines and its own exhausts.
+
+- **Realistic** (the default): what would this car have in real life? Each one gets the engine of the real car it looks like,
+  with its size, its revs and its turbo if it had one.
+- **Vanilla** (work in progress): the sound you know, enhanced. Each car gets the engine you see on its 3D model, with the character of its
+  original sound but without the noise of the old recordings. No petrol car has a turbo.
+
+| | Realistic | Vanilla |
+|---|---|---|
+| Infernus | 3.0 V6 that revs to 8200 rpm | V8 |
+| Cheetah | 4.9 flat-twelve | V10 |
+| Bullet | 5.4 supercharged V8 | V6 |
+| ZR-350 | twin-turbo rotary | V8 |
+| Sultan | 2.0 turbo flat-four | inline-four, no turbo |
+| Bus | two-stroke diesel V8 | diesel inline-six |
+
+In both packs, petrol or diesel is what the game itself says for each car. The packs only change the sound: by default, the cars
+still drive exactly as in the original game.
+
+**Exhausts that fit the car** (Vanilla). The exhaust matches the engine, and follows the game's 3D model: one or two tailpipes, or a
+stack behind the cab. Stock cars are quiet, in traffic too, and a tuning exhaust is clearly louder.
+
+**Fewer cars that sound the same** (Vanilla). The original game shares a few sounds between all its cars. They keep that family tone,
+but each car now has its own exhaust, intake and idle.
+
+**Superchargers you can hear.** The one of the Hotknife (both packs), the Bullet and the Monsters (Realistic) now growls and
+whines with the engine. Before, it was only a thin whistle.
+
+**Cleaner sound.** Less white noise, most of all when you lift off and the engine slows the car. The faint whistle that went down then
+up when you lifted off is gone.
+
+**Flames stay on the pipes.** At speed, they were left behind the car.
+
+**Better bikes.** You hear the exhaust first, and the chain.
+
+**Make your own pack.** A pack is just a folder: put it in `RenewedEngine`, next to `Realistic` and `Vanilla`, and write its name after
+`Pack=`. It can cover every car, or only a few. See `docs/MAKE_A_PACK.md` on GitHub.
+
+**Cars added by a mod** can have an engine too: write one line in the ini, such as `mycar=real-v8-5.6` under `[Vehicles]`, or
+add the car to your pack. See `docs/MAKE_A_PACK.md` on GitHub.
+
+**Choose the number of gears.** Write `bravura=6` under `[Gears]` in the ini, and the car has six. Any number from 1 to 10.
+
+**Easier to set up.** Under `[Vehicles]` in the ini, you can give a car another engine of your pack, for example
+`sultan=real-v8-5.6`. It comes with the exhaust made for that engine. If the name is wrong, the car keeps its own engine.
+
+**Updating from 0.4.1.** Replace `RenewedEngine.asi` and delete the old `RenewedEngine` folder before you copy the new one. Your old
+ini still works. For the Vanilla pack, add `Pack=Vanilla` under `[RenewedEngine]`. If you had changed engines under
+`[Vehicles]`, their names are new: pick them again.
+
+### Technical changes
+
+**Data**
+
+- One folder per pack, `Realistic` and `Vanilla`, each with its own `engines.json`, `exhausts.json` and `vehicles.json`. They share nothing.
+- Any folder with these three files is a pack. If one is missing, Realistic is used. The log lists the packs found.
+- Cars are now looked up by name in the running game, not in `data\vehicles.ide`, so a car added with its own `.ide` is found.
+- `gears` can be a plain number in `vehicles.json`. The ratios are made from those the car has.
+- Vanilla has its own exhaust lines, named by engine layout, kind and outlets (`v10-super-dual`, `i4-compact-single`). Pipes are sized
+  from the engine's capacity, outlets come from `handling.cfg` and the model's exhaust position.
+- New `voice` block in an engine: a tone curve in seven octaves, one for idle and one for the rest. The Vanilla pack uses it to
+  bring back the broad character of the original sounds, not the defects of the recordings. They were only measured: the mod
+  contains no sample of the game.
+- New `detail` block: level and pitch of the intake, the bare engine, the gas hiss and the chain.
+
+**Synth**
+
+- Supercharger rewritten: one pulse per rotor lobe, beating with the cylinders, heard through the intake.
+- The hiss at the valves follows the pressure in the cylinder. Before, it was constant, even when the engine only pumped air.
+- Off the gas, misfires and leftover fuel are drawn about four times a second per cylinder, not at every spark (which made noise).
+- Valve lift is interpolated between steps. This was the whistle around 4000 rpm.
+
+**Fixes from a code review**
+
+- If the sound output cannot start or loses its device, the game's own engine sounds come back. Before, the cars were silent.
+- A traffic car that finds no free voice keeps the game's sound. Before, it was silent.
+- A synth that goes wrong because of a bad value in a data file is thrown away and started again. Before, it could silence every car.
+- An engine changed in the ini no longer keeps the exhaust of the car's first engine.
+- Data files cut short or saved with a byte order mark (some text editors add one) are read safely.
+
+**Project**
+
+- The source is now split in `core` (shared), `windows` (the mod) and `android` (a sound test app only: there is no Android version of the mod).
+
 ## 0.4.1
 
 A clean-up. The engines sound the same as in 0.4.0.

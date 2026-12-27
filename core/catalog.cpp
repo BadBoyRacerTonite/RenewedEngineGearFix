@@ -116,18 +116,68 @@ void ApplyExhaust(Value& p, const Value& ex) {
   }
 }
 
+// The gears of a car asked with a plain number: ratios made from those it has (`from`: reverse, 0, 1st, 2nd...). More gears
+// are closer together and cover a little more; as on real cars, the first steps are the widest.
+Value GearsFromCount(const Value& from, int n) {
+  static const double kSpread[kMaxGears + 1] = {1, 1, 1.85, 2.6, 3.2, 3.7, 4.2, 4.7, 5.2, 5.7, 6.2};  // 1st / top, usual for n gears
+  const int had = std::clamp(int(from.arr.size()) - 2, 0, kMaxGears);
+  if (n == had) return from;
+  const double k = std::sqrt(kSpread[n] / kSpread[had]);  // half on the 1st, half on the top gear
+  double ratio = (had ? from[2].number(1) : 1) * k;
+  const double top = (had ? from.arr.back().number(1) : 1) / k;
+  Value out;
+  out.type = Value::Type::Array;
+  out.arr = {Num(from[size_t(0)].number(-3) * k), Num(0)};
+  const double step = n > 1 ? std::pow(std::max(ratio / top, 1.2), 1.0 / (n - 1)) : 1;
+  if (n == 1) ratio = top;
+  for (int i = 0; i < n; i++) {
+    out.arr.push_back(Num(ratio));
+    ratio /= std::pow(step, n > 2 ? 1.4 - 0.8 * i / (n - 2) : 1.0);
+  }
+  return out;
+}
+
+// the first file a pack lacks, "" for a complete one. Its name is a plain folder name, never a path
+std::string MissingFile(const std::filesystem::path& dir, const std::string& pack) {
+  if (pack.empty() || pack[0] == '.' || pack.find_first_of("/\\:*?\"<>|") != std::string::npos) return "folder";
+  std::error_code ec;
+  if (!std::filesystem::is_directory(dir / pack, ec)) return "folder";
+  for (const char* f : {"engines.json", "exhausts.json", "vehicles.json"})
+    if (!std::filesystem::is_regular_file(dir / pack / f, ec)) return f;
+  return {};
+}
+
 }  // namespace
 
 Catalog LoadCatalog(const std::filesystem::path& dir, const std::map<std::string, std::string>& engineOverride,
-                    const std::map<std::string, std::vector<std::string>>& mountable, CatalogLog log) {
+                    const std::map<std::string, std::vector<std::string>>& mountable, CatalogLog log, const std::string& pack,
+                    const std::map<std::string, int>& gearCount) {
   Catalog cat;
-  auto read = [&](const char* file) {
+  auto read = [&](const std::string& path) {
+    const char* file = path.c_str();
     std::string err;
     Value v = grw::json::parseFile(dir / file, &err);
     if (!err.empty() || !v.isObject()) log("%s: %s", file, err.empty() ? "not a JSON object" : err.c_str());
     return v;
   };
-  const Value engines = read("engines.json"), exhausts = read("exhausts.json"), vehicles = read("vehicles.json");
+  // any folder with the three files is a pack
+  cat.pack = pack;
+  if (const std::string missing = MissingFile(dir, pack); !missing.empty()) {
+    cat.pack = kDefaultPack;
+    log("pack '%s': %s not found, %s is used", pack.c_str(), missing.c_str(), kDefaultPack);
+  }
+  std::string names;
+  std::error_code ec;
+  for (std::filesystem::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
+    // (a name the system's code page cannot write is left out, not an exception)
+    std::string name;
+    const std::filesystem::path file = it->path().filename();
+    for (const auto c : file.native()) name += c > 0 && c < 128 ? char(c) : '?';
+    if (name.find('?') == std::string::npos && MissingFile(dir, name).empty()) names += (names.empty() ? "" : ", ") + name;
+  }
+  log("packs found: %s", names.empty() ? "none" : names.c_str());
+  const Value engines = read(cat.pack + "/engines.json"), vehicles = read(cat.pack + "/vehicles.json");
+  const Value exhausts = read(cat.pack + "/exhausts.json");
   for (const auto& [k, v] : engines.obj) cat.engines += k[0] != '_';
   for (const auto& [k, v] : exhausts.obj) cat.exhausts += k[0] != '_';
 
@@ -151,17 +201,27 @@ Catalog LoadCatalog(const std::filesystem::path& dir, const std::map<std::string
     // a tuning line may change the stock line (base: stock): the stock line is part of the id
     std::string id = engId + "+" + stockId + (exId != stockId ? ">" + exId : "");
     const Value* box = veh.find("transmission");
-    if ((set && set->size()) || (own && own->size()) || (box && box->size())) id += "@" + car;
+    if ((set && set->size()) || (own && own->size()) || (box && box->size()) || gearCount.count(car)) id += "@" + car;
     if (auto it = byId.find(id); it != byId.end()) return it->second;
     Value p = *eng;
-    for (const char* k : {"stockExhaust", "basis", "name", "exhaust"}) Erase(p, k);
+    for (const char* k : {"stockExhaust", "basis", "_cars", "name", "exhaust", "line"}) Erase(p, k);
     if (set) Merge(p, *set);
+    // gears as a plain number, in the pack or in the ini
+    if (p["gears"].isNumber()) {
+      const int n = std::clamp(int(p["gears"].number()), 1, kMaxGears);
+      Child(p, "gears") = GearsFromCount((*eng)["gears"].isArray() ? (*eng)["gears"] : Value(), n);
+    }
+    if (const auto g = gearCount.find(car); g != gearCount.end()) {
+      const Value had = p["gears"];
+      Child(p, "gears") = GearsFromCount(had, std::clamp(g->second, 1, kMaxGears));
+    }
     // a car that names another gearbox type starts from its own settings, not from the engine's other type
     if (box) {
       if (box->find("type")) Child(p, "transmission") = *box;
       else Merge(Child(p, "transmission"), *box);
     }
     ApplyExhaust(p, *stock);
+    if (const Value* l = eng->find("line"); l && l->isObject()) ApplyExhaust(p, *l);  // the engine's own change of its stock line
     if (own && own->isObject()) ApplyExhaust(p, *own);
     if (exId == stockId) {
       // as it left the factory: hushed (stockGain, which a tuning line does not inherit), and its fuelling set clean: it hardly pops
@@ -204,17 +264,30 @@ Catalog LoadCatalog(const std::filesystem::path& dir, const std::map<std::string
   };
 
   const Value& parts = vehicles["parts"];
-  for (const auto& [carKey, veh] : vehicles["vehicles"].obj) {
-    const std::string car = Lower(carKey);
-    std::string engId = veh["engine"].string();
-    if (auto it = engineOverride.find(car); it != engineOverride.end()) engId = it->second;
+  const Value& listed = vehicles["vehicles"];
+  const Value plain;  // a car of the ini that the pack does not know (an added car): the engine as it is
+  std::vector<std::pair<std::string, const Value*>> cars;
+  for (const auto& [name, veh] : listed.obj) cars.emplace_back(Lower(name), &veh);
+  for (const auto& [name, engine] : engineOverride)
+    if (std::none_of(cars.begin(), cars.end(), [&](const auto& c) { return c.first == name; })) cars.emplace_back(name, &plain);
+  for (const auto& [car, vehicle] : cars) {
+    const Value& veh = *vehicle;
+    const std::string ownEngine = veh["engine"].string();
+    std::string engId = ownEngine;
+    if (auto it = engineOverride.find(car); it != engineOverride.end()) {
+      // an engine of the other pack, or of an older version: the car keeps its own
+      if (it->second == "none" || it->second == "off" || engines.find(it->second)) engId = it->second;
+      else log("%s: no engine '%s' in %s/engines.json, it keeps its own", car.c_str(), it->second.c_str(), cat.pack.c_str());
+    }
     if (engId.empty() || engId == "none" || engId == "off") continue;
     const Value* eng = engines.find(engId);
     if (!eng || !eng->isObject()) {
-      log("%s: engine '%s' not found in engines.json", car.c_str(), engId.c_str());
+      log("%s: engine '%s' not found in %s/engines.json", car.c_str(), engId.c_str(), cat.pack.c_str());
       continue;
     }
-    const std::string stockId = veh["exhaust"].string().empty() ? (*eng)["stockExhaust"].string() : veh["exhaust"].string();
+    // the car's line goes with its own engine: with another one from the ini, that engine's line (a V8 keeps no V12 exhaust)
+    const std::string carLine = engId == ownEngine ? veh["exhaust"].string() : std::string();
+    const std::string stockId = carLine.empty() ? (*eng)["stockExhaust"].string() : carLine;
     CatalogVehicle cv;
     cv.name = car;
     cv.engine = engId;
@@ -238,6 +311,8 @@ Catalog LoadCatalog(const std::filesystem::path& dir, const std::map<std::string
     }
     cat.vehicles[car] = std::move(cv);
   }
+  for (const auto& [car, n] : gearCount)
+    if (!cat.vehicles.count(car)) log("gears of '%s': no engine for this car", car.c_str());
   return cat;
 }
 

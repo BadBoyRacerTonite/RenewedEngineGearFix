@@ -1,4 +1,4 @@
-// The engine catalog: data/engines.json + data/exhausts.json + data/vehicles.json, put together into one synth
+// The engine catalog: a pack (any folder of data/ with engines.json, exhausts.json and vehicles.json), put together into one synth
 // profile per (engine, exhaust line) actually used. See docs/DATA_FORMAT.md.
 #pragma once
 #include <filesystem>
@@ -40,14 +40,21 @@ struct Catalog {
   std::vector<Transmission> boxes;  // one per profile
   std::map<std::string, CatalogVehicle> vehicles;  // only the cars whose engine exists
   int engines = 0, exhausts = 0;
+  std::string pack;  // the pack in use
 };
 
 using CatalogLog = void (*)(const char* fmt, ...);
 
-/** Reads the three files of `dir`. `engineOverride` (car -> engine id, or "off") comes from the ini; `mountable`
- *  (car -> its tuning parts, data/carmods.dat) keeps only the exhaust parts a car can get (a car not in it: all). */
+constexpr const char* kDefaultPack = "Realistic";
+constexpr int kMaxGears = 10;
+
+/** Reads a pack: `dir`/`pack`/engines.json, exhausts.json and vehicles.json. `engineOverride` (car -> engine id, or "off") comes from the ini; `mountable`
+ *  (car -> its tuning parts, data/carmods.dat) keeps only the exhaust parts a car can get (a car not in it: all).
+ *  `gearCount` (car -> number of forward gears, 1 to kMaxGears) comes from the ini too.
+ *  `pack` is the name of its folder, whatever it is. One that does not exist or lacks a file: the default one. */
 Catalog LoadCatalog(const std::filesystem::path& dir, const std::map<std::string, std::string>& engineOverride,
-                    const std::map<std::string, std::vector<std::string>>& mountable, CatalogLog log);
+                    const std::map<std::string, std::vector<std::string>>& mountable, CatalogLog log,
+                    const std::string& pack = kDefaultPack, const std::map<std::string, int>& gearCount = {});
 
 /** the gearbox's behaviour from the car's transmission */
 void ApplyTransmission(GearboxSpec& gs, const Transmission& t, const grw::CarSpec& sp);

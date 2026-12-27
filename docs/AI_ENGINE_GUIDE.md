@@ -11,21 +11,22 @@ before you call an engine done. Never claim that an engine "sounds right" from t
 - **GTA-style engines, not real ones.** An engine is written for the game's cars that use it. A real engine may be used
   as an example of what an engine *of that kind* is like (its layout, its rev range, its torque shape), but the entry
   is not named after a real product and does not claim to be one.
-- **Say where the numbers come from.** Every engine has a `basis`: the game data it was fitted to and the kind of
+- **Say where the numbers come from.** Every engine has its basis in `docs/ENGINES.md`: the game data it was fitted to and the kind of
   engine it follows. Every number you invent must be plausible for that kind of engine.
 - **No recordings and no code from other mods** go into the project.
-- **English** everywhere: names, `basis`, comments, docs.
+- **English** everywhere: names, comments, docs.
 - **Keep the JSON valid.** Keys that start with `_` are comments. After every edit, parse the file (for example
-  `python -c "import json; json.load(open('data/engines.json', encoding='utf-8'))"`).
+  `python -c "import json; json.load(open('data/Realistic/engines.json', encoding='utf-8'))"`), then run
+  `python tools/tidy_data.py`: it sorts the engines and lays them out.
 - **Change data, not code.** If an engine seems to need a code change, stop and say so instead.
 
 ## 1. The files
 
 | File | What you do there |
 |---|---|
-| `data/engines.json` | the engine itself: one entry per engine id |
-| `data/exhausts.json` | the exhaust lines; reuse one, or add one |
-| `data/vehicles.json` | which game models use the engine, and each car's own changes |
+| `data/<pack>/engines.json` | the engine itself: one entry per engine id. There are two packs, `Realistic` and `Vanilla`: ask which one |
+| `data/<pack>/exhausts.json` | the exhaust lines; reuse one, or add one |
+| `data/<pack>/vehicles.json` | which game models use the engine, and each car's own changes |
 | `docs/ENGINES.md` | a row in the engine table and a short section on its basis |
 | `docs/VEHICLES.md` | generated: run `python tools/vehicle_table.py <game folder>` after changing `vehicles.json` |
 
@@ -46,23 +47,24 @@ a lot, they need two engines.
 
 ## 3. Start from the closest engine
 
-Do not write an engine from nothing. Copy the closest existing one and change it. The list with each engine's basis
-is in [ENGINES.md](ENGINES.md). A quick map:
+Do not write an engine from nothing. Copy the closest existing one and change it. A quick map of the
+Realistic pack:
 
 | Kind | Start from |
 |---|---|
-| inline 4, old, carburettor or single-point | `i4-compact` |
-| inline 4, sporty, revs high | `i4-sport` |
-| inline 4 turbo | `i4-turbo-sport`, `i4-rally-turbo` (flat-four rally) |
-| inline 6 | `i6-classic` (old), `i6-sedan` (90s), `i6-turbo-sport` (turbo) |
-| V6 | `v6-sedan`, `v6-gt`, `v6-turbo-sport` |
-| V8 | `v8-classic` (70s big-block), `v8-muscle`, `v8-sedan` (90s cop car), `v8-sport`, `v8-truck`, `v8-race`, `v8-blown` (supercharged), `v8-supercar` (twin turbo), `v8-hotrod-blown` (open headers) |
-| V10 / V12 | `v10-sport`, `v12-supercar`, `v12-luxury` |
-| flat engines | `flat4-aircooled`, `flat6-sport` |
+| inline 4, old, carburettor | `real-i4-1.8-twin-carb` |
+| inline 4, everyday | `real-i4-2.0-sedan`, `real-i4-2.2-economy` |
+| inline 4, sporty, revs high | `real-i4-1.6-sport` |
+| inline 4 turbo | `real-i4-2.0-turbo-coupe`, `i4-rally-turbo` (flat-four rally) |
+| inline 6 | `real-i6-3.8-wagon` (old), `real-i6-3.4-sedan`, `i6-turbo-sport` (turbo) |
+| V6 | `real-v6-3.0-sedan`, `v6-turbo-sport` |
+| V8 | `real-v8-5.9-bigblock` (60s), `real-v8-7.5-rocket` (muscle), `real-v8-5.7-sedan` (90s cop car), `v8-truck`, `v8-race`, `real-v8-5.4-supercharged`, `real-v8-2.9-twin-turbo`, `v8-hotrod-blown` (open headers) |
+| V10 / flat 12 | `v10-sport`, `real-f12-4.9` |
+| flat engines | `flat4-aircooled`, `real-f6-3.0-aircooled` |
 | rotary | `rotary-turbo` |
-| diesel | `i4-diesel`, `diesel-van` (5 cyl.), `i6-diesel-truck`, `v8-turbodiesel`, `farm-diesel` (3 cyl.), `v12-diesel-tank` |
-| small utility engine | `small-petrol` (kart, mower) |
-| bikes | `i4-bike`, `2t-race-bike`, `single-2t-scooter`, `vtwin-cruiser`, `single-4t-dirt` |
+| diesel | `real-d-i4-2.4`, `real-d-v8-7.3` (van), `real-d-i6-14-turbo` (truck), `v12-diesel-tank` |
+| small utility engine | `real-s-i3-0.7` |
+| bikes | `i4-bike` (600), `i4-bike-400`, `real-b-i4-1000-air` (big, old), `2t-race-bike`, `single-2t-scooter`, `real-b-v2-1200` |
 
 ## 4. Fill in the engine
 
@@ -74,7 +76,6 @@ through the fields in this order.
 | Field | How to choose it |
 |---|---|
 | `name` | a plain description: "3.0 V6, 90s van, injection" |
-| `basis` | the cars it was fitted to (with their handling numbers) and the kind of engine it follows |
 | `cylinders` | the cylinder count (a rotary: 2 rotors) |
 | `engineType` | `piston` (default), `diesel`, `2-stroke` or `rotary` |
 | `idleRpm` | 600-700 big or old engines and diesel trucks, 650-850 most cars, 850-1100 sports and race engines, 1300-2000 bikes |
@@ -105,7 +106,7 @@ through the fields in this order.
 | `manifold.dump`, `secondary`, `uppipe`, `cross` | the pipes after the primaries, as in the engine you copied |
 | `intake` | `runner`, `throttle` (`single` or `itb` for one throttle per cylinder), `tb` (throttle diameter mm), `plenum`, `duct`, `airbox`, `snorkel` |
 | `fireAt` | only for uneven firing (a V-twin, a big-bang engine): the crank angle of each firing, in firing order |
-| `blower` | only for a Roots supercharger: `{ratio, lobes, gain}` |
+| `blower` | only for a Roots supercharger: `{ratio, lobes, gain}`. Keep `ratio × lobes` between two multiples of half the cylinders (a V8: 10.5, not 8.1), or its note hides under the engine's |
 
 `exhaustBanks` (at the top level, not in `acoustics`) is one entry per cylinder **in firing order** (0 or 1): which
 bank's collector that cylinder feeds. For an inline engine with a single collector, use all `0` or split them as
@@ -140,13 +141,13 @@ the engine you copied does.
 
 ## 5. The exhaust line
 
-Reuse a line from `data/exhausts.json` if one fits (a van's line for a van). Otherwise add one: a list of `pipe`,
+Reuse a line from the pack's `exhausts.json` if one fits (a van's line for a van). Otherwise add one: a list of `pipe`,
 `cat`, `res` and `muffler` elements from front to back, each with `len` (m) and `d` (mm), and `tips`. The whole line
 of a car is 2-5 m long. A car's own changes go in its `line` in `vehicles.json`, not in a new line.
 
 ## 6. Give it to the cars
 
-In `data/vehicles.json`, under `vehicles`, set `"engine": "<your id>"` for each model. **Give every car its own `line`**:
+In the pack's `vehicles.json`, under `vehicles`, set `"engine": "<your id>"` for each model. **Give every car its own `line`**:
 two cars with the same engine must not sound the same. Small changes are enough:
 - `lenScale` 0.9-1.1 (a longer car: a lower note);
 - `mufflerScale`;

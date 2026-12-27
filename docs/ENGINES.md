@@ -7,6 +7,10 @@ range. No real engine is copied with its name and numbers.
 Cars that have the same engine in this list sound the same with the same exhaust. Their stock exhaust line and their
 tuning parts make the difference.
 
+> **Since the two packs**, the engines below are the ones the packs were built from, no longer what each car uses. The
+> engines in use are in `data/Realistic/engines.json` and `data/Vanilla/engines.json`, car by car in
+> [VEHICLES.md](VEHICLES.md). The engines without `real-` or `van-` in their name come from here unchanged.
+
 ## Where the numbers come from
 
 Each engine starts from the **game's own data** for its cars:
@@ -23,11 +27,11 @@ layout, cam timing, rev range and a plausible torque curve. The engine's real po
 the gearbox scales the push so the game's performance stays the same. The torque curve only shapes how the revs
 climb and where the shifts happen.
 
-Each entry of `data/engines.json` has a `basis` line that says what it was estimated from.
+What each engine was estimated from is at the end of this page ("Basis of each engine").
 
 ## The list
 
-Status: **done** = in `data/engines.json`, the cars use it; **planned** = the cars keep the game's sound for now.
+Cars: those that used the engine before the packs. Status: **done** = written.
 
 | Engine id | Layout | Estimated shape | Vanilla bank | Cars | Status |
 |---|---|---|---|---|---|
@@ -64,7 +68,10 @@ Status: **done** = in `data/engines.json`, the cars use it; **planned** = the ca
 | `farm-diesel` | inline-3 diesel | 3.0 L slow farm diesel, 2400 rpm, loud tick-over | 89, 69 | tractor, dozer, combine | **done** |
 | `v12-diesel-tank` | V12 diesel | tank engine, 2600 rpm | 84 | rhino | **done** |
 | `small-petrol` | single / twin | small utility engine | 62, 127, 11 | kart, mower, sweeper, tug | **done** |
-| `i4-bike` | inline-4 bike | 600-1000 cc, 12000 rpm | 125, 115, 41 | pcj600, fcr900, bf400, copbike | **done** |
+| `i4-bike` | inline-4 bike | 600 cc sport, 13000 rpm | 125 | pcj600 | **done** |
+| `v4-bike` | V4 bike | 900 cc sport, uneven firing, 11000 rpm | 115 | fcr900 | **done** |
+| `i4-bike-400` | inline-4 bike | 400 cc, gear-driven cams, 14000 rpm | 125 | bf400 | **done** |
+| `i4-bike-aircooled` | inline-4 bike | 1000 cc air-cooled, two valves, 9000 rpm | 41 | copbike | **done** |
 | `2t-race-bike` | 2-stroke | 500 cc racing two-stroke, 12000 rpm | 125 | nrg500 | **done** |
 | `vtwin-cruiser` | V-twin | 1.6 L cruiser, potato-potato idle | 140, 41 | freeway, wayfarer | **done** |
 | `single-2t-scooter` | single 2-stroke | 50 cc scooter, buzz | 119 | faggio, pizzaboy | **done** |
@@ -229,9 +236,142 @@ sequential: the shifts take 0.12 to 0.2 s.
 
 | Engine | Shape | Gearbox | Vehicles that stand out |
 |---|---|---|---|
-| `i4-bike` | 600 cc sport four, 4-2-1 header, belly box and side can, 13000 rpm | 5-speed sequential | BF-400: a 400 cc screamer to 14000 rpm; FCR-900: 900 cc, more torque, 11000 rpm; police bike: 1000 cc touring, quieter, calmer shifts |
-| `2t-race-bike` | 500 cc two-stroke V4, uneven "big bang" firing, four expansion chambers, 12500 rpm | 5-speed sequential | NRG-500 |
+| `i4-bike` | 600 cc sport four, 4-2-1 header, belly box and side can, 13000 rpm | 5-speed sequential | PCJ-600 |
+| `v4-bike` | 900 cc 90-degree V4 firing at 180, 90, 180 and 270 degrees, 11000 rpm | 5-speed sequential | FCR-900 |
+| `i4-bike-400` | 400 cc four, 4-1 header, gear-driven cams, 14000 rpm | 5-speed sequential | BF-400 |
+| `i4-bike-aircooled` | 1000 cc air-cooled four, two valves a cylinder, two 2-1 pipes, 9000 rpm | 5-speed, calmer | police bike |
+| `2t-race-bike` | 500 cc two-stroke V4, "big bang" firing (all four within 94 degrees), four expansion chambers, 12500 rpm | 5-speed sequential | NRG-500 |
 | `single-2t-scooter` | 50 cc two-stroke single, small chamber and can, 8500 rpm | belt CVT (a converter with one ratio: the revs hold near 6000 while it picks up speed) | Faggio; Pizzaboy: a little more muffled |
 | `vtwin-cruiser` | 1.6 L 45-degree V-twin, uneven firing (315 / 405 degrees), shotgun pipes, 5500 rpm | 4-speed, slow shifts | Freeway; Wayfarer: tourer, quieter pipes, calmer rider |
 | `single-4t-dirt` | 400 cc four-stroke single, long header, spark-arrestor muffler, 10000 rpm | 5-speed sequential | Sanchez; Quad: heavier, 8500 rpm, a calmer driver |
 
+## Basis of each engine
+
+- `i4-rally-turbo`: Estimated from the SULTAN handling (1400 kg, acceleration 28, AWD, 5 gears) and a typical 2.0 L
+  turbo rally engine of the late 90s: about 280 hp, 345 Nm from 4000 rpm.
+- `v8-classic`: Estimated from the 70s full-size cars of the game (Glendale, Tornado, Broadway...: 1600-2200 kg,
+  acceleration 16-23, RWD). Shape of a big-block pushrod cross-plane V8 with a mild cam, cast-iron log manifolds and a
+  single exhaust: lots of torque low down, nothing above 4500 rpm.
+- `v8-muscle`: Estimated from the game's muscle cars (Sabre, Stallion, Buccaneer, Voodoo...: 1500-1800 kg,
+  acceleration 23-24, RWD, 4 gears). Shape of a high-compression big-block cross-plane V8 with a long-duration cam
+  (lumpy idle), a four-barrel carburettor, tube headers and dual exhaust.
+- `v8-sedan`: Estimated from the police cruisers, Premier and Taxi (1450-1600 kg, acceleration 19-25, top speed 200 in
+  the file, 5 gears). Shape of a 90s overhead-cam cross-plane V8 with fuel injection, cast manifolds, catalytic
+  converter and dual exhaust: smooth, a low burble, pulls to 6000 rpm.
+- `v8-supercar`: Estimated from the Turismo and the Super GT (1400 kg, top speed 230-240 in the file, acceleration
+  26-30). Shape of a late-80s mid-engined supercar engine: small flat-plane V8, one turbo per bank, dry sump, 7800
+  rpm. Each bank fires evenly, so it howls instead of burbling.
+- `v6-gt`: Estimated from the Bullet (1200 kg, the lightest supercar, top speed 230, acceleration 30, RWD). Its model
+  shows the engine behind the seats under a glass cover: a V6 with six open velocity stacks (two rows of three) and
+  long headers. Shape of a race-bred 60-degree V6 (94 x 84 mm), even firing, individual throttles, 3-into-1 headers
+  per bank and a short racing muffler: a hard, even rasp that climbs to 8000 rpm, and the stacks' howl right behind
+  the cabin.
+- `v10-sport`: Estimated from the Banshee (1400 kg, the strongest pull of the game's sports cars: acceleration 33, top
+  speed 200, RWD). Shape of a 90s big-bore pushrod V10 in a roadster: huge torque low down, 6000 rpm, short side
+  pipes. Its ten pulses and two banks give a hoarse, uneven bark.
+- `v12-supercar`: Estimated from the Infernus and the Cheetah (1200-1400 kg, top speed 230-240, acceleration 30).
+  Shape of a late-80s Italian mid-engined V12: four cams, individual throttles, two 6-into-1 manifolds, 7500 rpm.
+  Twelve even pulses: a smooth, rising scream.
+- `flat6-sport`: Estimated from the Comet (1400 kg, top speed 200, acceleration 30, AWD in the file). Shape of a 90s
+  air-cooled rear-mounted flat-six: two 3-into-1 banks, a big belt-driven cooling fan (its whirr follows the revs), a
+  short exhaust behind the engine. A dry, metallic, raspy note.
+- `i4-compact`: Estimated from the small cars of the game (Bravura, Previon, Cadrona, Primo: 1200-1600 kg,
+  acceleration 15-20, mostly FWD). Shape of a cheap 80s overhead-cam four: two valves per cylinder, a cast log
+  manifold with one exit and very uneven runners, a small single pipe. Buzzy, thin, a little raspy when pushed.
+- `v6-sedan`: Estimated from the game's mid-size sedans (Intruder, Sunrise, Vincent, Willard, Merit, Nebula, Solair:
+  1400-2000 kg, acceleration 17-22). Shape of an 80s-90s American 60-degree pushrod V6: cast log manifolds, a Y-pipe,
+  one long single exhaust. Even-firing, smooth and quiet, a soft hum under load.
+- `i6-classic`: Estimated from the old cars of the game (Cabbie, Manana, Perennial: 1000-1750 kg, acceleration 18-24).
+  Shape of a 60s-70s overhead-valve inline-six: long stroke, one cast log manifold, a single pipe. A low, even drone
+  with lots of low-down pull, out of breath at 4500 rpm.
+- `i6-sedan`: Estimated from the Sentinel and the Admiral (1600-1650 kg, acceleration 22-24, top speed 165). Shape of
+  a late-80s European twin-cam inline-six: two 3-into-1 manifolds into a twin pipe, a centre resonator, a rear muffler
+  and twin tips. Smooth, silky, rising to a clean howl at 6800 rpm.
+- `i4-diesel`: Estimated from the pickups and the Mesa (1300-1850 kg, engine type D in handling.cfg, acceleration
+  14-25, mostly 4x4). Shape of a 90s indirect-injection turbodiesel four: clatter at idle, a small turbo, a short
+  power band, a plain single pipe out the side.
+- `diesel-van`: Estimated from the vans and light trucks of the game (Pony, Mule, Boxville, Journey, Moonbeam...:
+  1700-5500 kg, engine type D, acceleration 14-25, RWD). Shape of a 90s turbodiesel inline-five: five uneven-sounding
+  beats, a clattery idle, a small turbo, a long single pipe under the floor.
+- `i6-diesel-truck`: Estimated from the trucks and buses of the game (3500-20000 kg, engine type D, top speed 110-180
+  in the file). Shape of a heavy-truck turbodiesel inline-six: huge bore and stroke, a big turbo, 2100 rpm, a vertical
+  stack or a long underfloor pipe. A deep, slow chug and the turbo's whistle; many gears.
+- `i4-sport`: Estimated from the Blista Compact, Club, Flash and Stratum (1100-1700 kg, acceleration 20-30, top speed
+  200 in the file). Shape of a 90s twin-cam sixteen-valve four with variable cam timing: 4-2-1 headers, 8000 rpm, the
+  cam's change of voice at 5800 rpm.
+- `i4-turbo-sport`: Estimated from the Uranus (1400 kg, acceleration 20, top speed 200 in the file). Shape of a 90s
+  turbo four in a small coupe: a cast 4-into-1 into the turbo, 7000 rpm, a whistle and a dump-valve chatter, little
+  rumble.
+- `rotary-turbo`: Estimated from the ZR-350 (1400 kg, acceleration 28, top speed 200 in the file). Shape of a 90s
+  twin-rotor rotary with sequential turbos: a choppy, rattly idle, a smooth buzz that climbs to 8000 rpm, the second
+  turbo coming in above 4500 rpm. Its ECU keeps fuel on most overrun cycles (the apex seals), and a third of those
+  faces misfire: the rotary crackles on a lift.
+- `i6-turbo-sport`: Estimated from the Elegy and the Jester (1300-1500 kg, acceleration 28, top speed 200 in the
+  file). Shape of a 90s Japanese twin-turbo straight-six: three cylinders per turbo, a smooth rising howl to 7500 rpm,
+  flutter on lift-off.
+- `v6-turbo-sport`: Estimated from the Euros and the Alpha (1300-1500 kg, acceleration 23-24, top speed 200 in the
+  file). Shape of a 90s twin-turbo 60-degree V6: one turbo per bank, a hard, slightly uneven growl, 7000 rpm.
+- `v8-sport`: Estimated from the Buffalo, Phoenix and Feltzer (1500-1600 kg, acceleration 26-28, top speed 200 in the
+  file). Shape of a 90s injected small-block: tubular manifolds, cats, a dual exhaust, 6600 rpm. A clean burble at
+  idle that turns into a hard roar.
+- `v8-truck`: Estimated from the Rancher, Huntley, Patriot, Sandking, Yosemite, Burrito and the FBI Rancher (1700-5000
+  kg, acceleration 20-28). Shape of a truck small-block: cast log manifolds, mild cam, a heavy flywheel, 5000 rpm, a
+  long single pipe. A low rumble that never screams.
+- `v8-blown`: Estimated from the Hotknife, the Bloodring Banger and the monster trucks (1200-5000 kg, acceleration
+  24-45). Shape of a big-block with a Roots blower on top: a big cam, two four-barrels, short open headers. The
+  blower's whine over a lumpy, violent idle.
+- `v8-race`: Estimated from the Hotring racers (1200 kg, acceleration 26, top speed 220 in the file). Shape of an
+  oval-track small-block: a big cam, one four-barrel, equal-length headers into side pipes with no muffler, 8500 rpm,
+  a four-speed.
+- `v12-luxury`: Estimated from the Stafford and the Windsor (1700-2200 kg, acceleration 24-30). Shape of a big-saloon
+  V12: two cams, soft timing, cats and big mufflers, 6000 rpm. Quiet and smooth, a silky hum that turns to a distant
+  howl.
+- `flat4-aircooled`: Estimated from the BF Injection, the Bandito and the Camper (700-1900 kg). Shape of an air-cooled
+  boxer four at the back: heater boxes, one muffler across the back, a belt-driven cooling fan. A rattly, throbbing
+  idle and an off-beat drone, 4800 rpm.
+- `v8-turbodiesel`: Estimated from the Landstalker, the Ranger and the ambulance (1700-2600 kg, engine type D,
+  acceleration 24-30). Shape of a big turbodiesel V8: indirect injection, one turbo, a deep uneven clatter at idle,
+  3400 rpm.
+- `farm-diesel`: Estimated from the tractor, the combine harvester and the dozer (heavy, engine type D, top speed
+  70-140 in the file). Shape of an old direct-injection farm three: no turbo, a heavy flywheel, 2400 rpm, a short
+  vertical stack with a rain cap. A loud, slow, uneven tick-over.
+- `v12-diesel-tank`: Estimated from the Rhino (25000 kg, engine type D, top speed 80 in the file). Shape of a tank's
+  diesel V12: two turbos, 2600 rpm, a short pipe into an armoured grille at the back. A deep, wide rumble with a
+  turbine-like whistle.
+- `small-petrol`: Estimated from the kart, the mower, the sweeper and the baggage tug (light, top speed 60-170 in the
+  file). Shape of a small air-cooled side-valve twin: a tiny muffler, a buzzing, tinny note, 4500 rpm (the kart's
+  single revs higher).
+- `i4-bike`: Estimated from the PCJ-600 (light, acceleration 50, top speed 190 in the file). Shape of a 90s
+  liquid-cooled sport four: 4-2-1 header under the engine, a box under the belly, one can at the side, 13000 rpm. A
+  smooth, rising shriek; a sequential box with very short shifts.
+- `v4-bike`: Estimated from the FCR-900 (light, acceleration 50, top speed 190 in the file). Shape of a 90-degree
+  sport V4: its four cylinders fire at uneven steps (180, 90, 180 and 270 degrees), a 4-2-1 header with a long pipe
+  for the rear pair, 11000 rpm. A deep, gravelly drone that turns into a snarl.
+- `i4-bike-400`: Estimated from the BF-400 (light, acceleration 50, top speed 190 in the file). Shape of a 90s 400 cc
+  four: tiny cylinders, a 4-1 header, camshafts driven by gears, 14000 rpm. Thin and raspy low down, a hard scream at
+  the top.
+- `i4-bike-aircooled`: Estimated from the police bike (heavier, acceleration 50, top speed 190 in the file). Shape of
+  an 80s air-cooled thousand: two valves a cylinder, carburettors never quite in step, two 2-1 pipes, a heavy crank,
+  9000 rpm. A low, uneven growl.
+- `2t-race-bike`: Estimated from the NRG-500 (light, acceleration 60, top speed 190 in the file). Shape of a 90s 500
+  cc Grand Prix two-stroke V4: four expansion chambers, a narrow band of power above 9000 rpm, 12500 rpm. Its four
+  cylinders fire close together (within 94 degrees of each turn), as the "big bang" engines did. A crackling, rattling
+  idle and a hoarse, ripping roar.
+- `single-2t-scooter`: Estimated from the Faggio and the Pizzaboy (light, acceleration 30 in the file). Shape of a 50
+  cc air-cooled scooter two-stroke with a belt CVT: a small chamber and a can, 8500 rpm. A buzzing "ring-ding" that
+  holds its note while the scooter gathers speed.
+- `vtwin-cruiser`: Estimated from the Freeway (heavy for a bike, acceleration 40, four gears in the file). Shape of an
+  air-cooled 45-degree V-twin on one crank pin: uneven firing (315 and 405 degrees), staggered shotgun pipes, a heavy
+  flywheel, 5500 rpm. The "potato-potato" at idle, a thundering pull.
+- `single-4t-dirt`: Estimated from the Sanchez and the Quad (light, acceleration 25-50 in the file). Shape of a
+  liquid-cooled four-valve dirt single: a long header, a short muffler with a spark arrestor, 10000 rpm. A loud thump
+  at idle and a hard, choppy bark.
+- `v8-monster`: The three monster trucks (monster, monstera, monsterb: 5000 kg, four-wheel drive, acceleration 45, top
+  speed 110, 5 gears in the file). Shape of a monster truck's engine: a 9 L big-block (115.6 x 107.9 mm) on methanol,
+  a big 14-71 Roots blower under a bug-catcher scoop, constant-flow mechanical injection that keeps a little fuel
+  going on the overrun, a long race cam and a lumpy 1300 rpm idle, eight open zoomies pointing up out of the body, a
+  two-speed automatic and an ignition-cut rev limiter that sends raw fuel into the pipes.
+- `v8-hotrod-blown`: The Hotknife alone: a 1930s hot rod with the engine out in the open, a Roots blower through the
+  bonnet and four short chrome pipes on each side behind the front wheels. Shape of a blown early 392 Hemi (101.6 x
+  98.4 mm), a 6-71 blower with two four-barrels, a long cam and individual 'zoomie' pipes, one per cylinder, with no
+  collector and no muffler: every exhaust pulse comes out on its own.

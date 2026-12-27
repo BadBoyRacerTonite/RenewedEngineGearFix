@@ -1,4 +1,4 @@
-// Sound output: XAudio2 2.9 (part of Windows 10/11) on a thread of its own, beside the game's DirectSound.
+// The cars' voices, the same on every system; the sound output itself is the platform's (windows/audio_xaudio2.cpp).
 // Several cars sound at once (the player's and the nearest traffic), one voice each, keyed by the vehicle.
 // The game thread pushes one EngineFrame per car and physics step; the audio thread renders the synth in blocks of 2.5 ms,
 // one step behind, interpolating between the last two frames (smooth at any frame rate, 30 Hz logic included), and
@@ -16,7 +16,7 @@ namespace grw { struct CarSpec; }
 namespace re {
 
 struct EngineFrame {
-  double time = 0;        // QueryPerformanceCounter, s (set by Push)
+  double time = 0;        // AudioNow() (set by Push)
   uintptr_t key = 0;      // the vehicle: one voice per key
   double gain = 1;        // this car's level (traffic setting)
   bool active = false;    // a car is synthesized
@@ -50,17 +50,31 @@ struct AudioHooks {
   void (*log)(const char* fmt, ...) = nullptr;
 };
 
-/** starts the audio thread (profiles must stay alive); synths are built on demand on a worker thread */
+// ---- written by each platform
+/** starts the audio thread and the build thread (profiles must stay alive); synths are built on demand on a worker thread */
 bool AudioStart(const std::vector<grw::CarSpec>* profiles, const AudioHooks& hooks, double volume, int sampleRate);
+/** the sound output works: false while it could not start, or has lost its device */
+bool AudioRunning();
+/** the clock of the game thread and the audio thread (s); 0 before AudioStart */
+double AudioNow();
+
+// ---- for the platform's output
+constexpr int kAudioChannels = 2, kAudioBlock = 120;  // frames a synth block (2.5 ms at 48 kHz)
+/** to call first, from AudioStart */
+void AudioSetup(const std::vector<grw::CarSpec>* profiles, const AudioHooks& hooks, double volume, int sampleRate);
+/** audio thread: renders blocks x kAudioBlock interleaved stereo frames (flush the denormals on that thread) */
+void AudioRender(float* out, int blocks);
+/** builds the synths asked for; never returns, to run on a low-priority thread */
+[[noreturn]] void AudioBuildLoop();
+
+// ---- for the game thread
 /** builds these profiles' synths ahead of need, the first one first (a car's stock line, then its tuning lines) */
 void AudioPrepare(const std::vector<int>& profiles);
 /** this car's state for the next physics step; active = false lets its voice fade out and end. Returns the flames
- *  its exhaust spat since the last push (and their energy, cylinder charges) */
+ *  its exhaust spat since the last push (and their energy, cylinder charges); -1: no voice is free, the car is not heard */
 int AudioPush(const EngineFrame& f, double* flameEnergy = nullptr);
 /** voices sounding now */
 int AudioVoices();
-/** time base shared with the audio thread (s) */
-double AudioNow();
 /** rendering cost, % of one core (moving average) */
 double AudioCpu();
 /** the last telemetry snapshot; never waits on the audio thread (false: none, or being written) */

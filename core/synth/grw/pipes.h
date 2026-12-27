@@ -27,6 +27,10 @@ struct PipeSpec {
   bool turbo = false;
   double turbine = 3.5e-4;   // m²: the turbine's throat
   double intake = 1;         // the intake's level
+  double breath = 1;         // the rush of air through the throttle
+  double jet = 1;            // the hiss of the gas, at the valves and at the tip
+  double airbox = 1;         // the intake's resonances: a small airbox's lie higher than a car's
+  double mech = 1, mechTone = 1;  // the mechanical noise: its level (a bike's engine is bare), its pitch
 };
 
 /** what the car asks for now */
@@ -90,7 +94,7 @@ class PipeEngine {
   int tqN_ = 0;
   double rl_[2] = {}, tip_[2] = {}, tm_[2] = {};
   Reson body_[3], inR_[3];
-  double pI_ = 0, z0_ = 0, z1_ = 0, tick_ = 0, hp_[3] = {}, env_ = 0, tickDeg_ = 0;
+  double pI_ = 0, z0_ = 0, z1_ = 0, zV_ = 0, tick_ = 0, hp_[3] = {}, env_ = 0, tickDeg_ = 0;
   double kTip_ = 0.55, kZ0_ = 0.35, kZ1_ = 0.2, kTick_ = 0.985, kHp_ = 0.0022, kAtk_ = 0.02, kRel_ = 0.99996, kMex_ = 0.004, kMth_ = 0.02;
 };
 

@@ -56,7 +56,7 @@ Each voice has its own synth: two taxis need two synths, each with its own rando
 alike. Synths are built on the worker thread (30-80 ms); a car stays silent while its synth is built, then fades in.
 When a car goes away its synth goes back to a pool (10 kept) and the next car of the same profile takes it.
 
-## The synth (`src/synth`)
+## The synth (`core/synth`)
 
 `grw::EngineSynth` is the author's own physical engine model, taken from their driving simulator (the C++ version,
 which matches the web version line by line). No samples are used:
@@ -140,7 +140,7 @@ which matches the web version line by line). No samples are used:
   turbo is heard through it. The airbox keeps the turbo's highs in (`Turbo::setCone`: a two-pole low-pass at 1.8 kHz,
   -8 dB, with a tenth leaking through, a fifth on a diesel). The relief valve vents under the bonnet, not in the box:
   it is only a little quieter on a stock car. `acoustics.intake.filter: "cone"` gives a cone to any engine.
-- **The turbo.** `src/synth/turbo.cpp` simulates the turbo instead of drawing a whistle from a curve. The turbine is
+- **The turbo.** `core/synth/turbo.cpp` simulates the turbo instead of drawing a whistle from a curve. The turbine is
   driven by the exhaust's flow and temperature (the spouting speed of its expansion), its back pressure set once at
   load so the boost reaches ~90 % of the target at the engine's spool rpm. The compressor's flow follows a
   Moore-Greitzer characteristic through its duct (Greitzer's equation), so a closed throttle can stall it and surge it
@@ -193,7 +193,7 @@ which matches the web version line by line). No samples are used:
   stock line; a tuning line (`acoustics.tunedLine` / `tunedTips`, a RenewedEngine addition to the synth) is fitted
   afterwards, so a freer line is louder.
 
-## The render (`src/render.cpp`)
+## The render (`core/render.cpp`)
 
 The synth gives separate outputs (exhaust, intake, mechanical, pops). `CarRender` mixes them as the simulator's web
 client does:
@@ -218,7 +218,7 @@ client does:
   heard too, not only its exhaust. From behind the block is 9-12 dB under the exhaust, more from the front. The three
   sources are trimmed by 0.75 so the car stays as loud as before.
 
-## The gearbox (`src/gearbox.cpp`)
+## The gearbox (`core/gearbox.cpp`)
 
 The game has no revs and no gear ratios: a "gear" is a speed band, it shifts instantly at fixed speeds, and the
 thrust gets a per-gear factor (`1 + k·(1 − (g−1)/(n−1))²`, k = 3, 4 or 5).
@@ -299,7 +299,7 @@ exhaust, as `Fx_c::TriggerGunshot` does without an entity, where the game's own 
 (`CVehicle::AddExhaustParticles` 0x6DE240: the model's exhaust dummy as it is, mirrored for a double exhaust, handling
 flag 0x2000), not where the sound is placed (`exhaustAt` moves only the sound).
 
-## Telemetry (`src/telemetry.cpp`)
+## Telemetry (`windows/telemetry.cpp`)
 
 With `Telemetry=1` a panel over the HUD shows what the engine simulates for the player's car. The audio thread owns
 the synth, so the values cross threads without a lock: every 20 ms, after rendering a block of the car whose frame
@@ -360,8 +360,12 @@ The synth is the simulator's own model, kept as close to the original as possibl
   `1.6 + 2.6 × fuel`, which left a weak pulse under a layer of hiss), the clatter is lower and a little longer
   (bands at 1150 and 2400 Hz instead of 1700 and 3600, 2.2 ms decay) and the tappet tick is quieter. Its gain is
   `soundTone.knock` (1 by default);
-- `acoustics.blower {ratio, lobes, gain}`: a Roots supercharger. Its whine is a tone at crank speed × ratio × lobes
-  with two harmonics, plus the rush of the air (band noise at 2.6 kHz), louder with the revs² and the throttle;
+- `acoustics.blower {ratio, lobes, gain}`: a Roots supercharger. On a petrol engine each lobe sends a gulp of air back out as it
+  opens to the manifold: `ratio × lobes` gulps a turn, one rotor stronger than the other and no two lobes alike, beating
+  with the cylinders' own intake strokes, through the resonances of the scoop. It follows the revs and the throttle. The
+  two-stroke diesels keep a plain tone with two harmonics and the rush of the air;
+- the overrun: a cylinder that keeps its fuel, or misfires, does so for about a quarter of a second. Drawn anew at each
+  spark, it was white noise. The hiss at the valves and the tips falls with the throttle;
 - `engineType: "2-stroke"`: one firing per turn (the cycle is 360 degrees), no valve tick, and at light load a
   random miss on about every other turn ("four-stroking");
 - `acoustics.fireAt`: the firing events come at the given angles instead of evenly spaced (a V-twin's 315 / 405

@@ -28,7 +28,7 @@ struct Parser {
     else { out += char(0xE0 | (cp >> 12)); out += char(0x80 | ((cp >> 6) & 0x3F)); out += char(0x80 | (cp & 0x3F)); }
   }
   bool str(std::string& out) {
-    if (s[i] != '"') return fail("string expected");
+    if (i >= s.size() || s[i] != '"') return fail("string expected");
     i++;
     while (i < s.size() && s[i] != '"') {
       char c = s[i++];
@@ -141,7 +141,9 @@ Value parseFile(const std::filesystem::path& path, std::string* err) {
   }
   std::stringstream ss;
   ss << f.rdbuf();
-  return parse(ss.str(), err);
+  const std::string text = ss.str();
+  const bool bom = text.compare(0, 3, "\xEF\xBB\xBF") == 0;  // Notepad may put one
+  return parse(std::string_view(text).substr(bom ? 3 : 0), err);
 }
 
 }  // namespace grw::json

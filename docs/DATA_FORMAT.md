@@ -3,8 +3,16 @@
 To make a new engine step by step, with typical values and the checks to run, see
 [AI_ENGINE_GUIDE.md](AI_ENGINE_GUIDE.md).
 
-The plugin reads three JSON files from `scripts\RenewedEngine\` (`data/` in the source tree). Keys that start with `_`
-are comments. At start-up, the plugin builds **one synth profile per (car, exhaust line)**:
+The plugin reads its data from `scripts\RenewedEngine\` (`data/` in the source tree):
+
+```
+RenewedEngine\
+  Realistic\         engines.json, exhausts.json, vehicles.json
+  Vanilla\           engines.json, exhausts.json, vehicles.json
+```
+
+`Pack=` in the ini picks the folder. Each pack is complete: nothing in it depends on the other one. Keys that start with
+`_` are comments. After an edit, `python tools/tidy_data.py` lays the files out again. At start-up, the plugin builds **one synth profile per (car, exhaust line)**:
 
 ```
 profile = engine  +  the car's "set" and "transmission"  +  stock exhaust line  +  the car's "line"  (+ tuning line)
@@ -32,9 +40,9 @@ and names any id that is missing.
 | Key | Meaning |
 |---|---|
 | `parts` (top level) | exhaust parts that fit many cars → exhaust line id. A car only gets the parts `data\carmods.dat` lets it mount |
-| `vehicles.<model>` | the car's model name from `data\vehicles.ide` |
+| `vehicles.<model>` | the car's model name, from `data\vehicles.ide` or the `.ide` of the mod that adds it |
 | `engine` | engine id in `engines.json`. `none`: keep the game's sound. An id that is not written yet: the car keeps the game's sound until it is |
-| `exhaust` | stock exhaust line id (default: the engine's `stockExhaust`) |
+| `exhaust` | stock exhaust line id (default: the engine's `stockExhaust`). Not used when the ini gives the car another engine: that engine's `stockExhaust` then |
 | `parts` | this car's own exhaust parts → line id (added to, or replacing, the generic ones) |
 | `line` | this car's changes to the stock line, with the fields of a change of the stock line (below). Every car should have one: two cars with the same engine must not sound the same. Tuning parts then apply on top of it |
 | `transmission` | this car's gearbox and the way it is driven: merged over the engine's, or replacing it when it has a `type` (below) |
@@ -57,19 +65,37 @@ always shifted for the player, but it behaves like the real one.
 | `slip` | torque converter slip at full throttle once coupled (0.04 = 4 %) |
 | `stall` | rpm the engine reaches at full throttle from standstill (converter stall, or the launch clutch) |
 
+`gears` can also be a plain number, from 1 to 10 (`"set": {"gears": 6}`): the mod makes the ratios from those of the engine.
+The ini does the same with `[Gears] bravura=6`, and wins over the pack.
+
 The number of gears comes from `gears` (a 3-speed automatic for the 70s cars, for example), independently of the
 game's own gear count.
 | `set` | any engine field, changed for this car only (for example `{"gears": [...], "finalDrive": 3.9}`) |
 
-The ini can change a car's engine without touching the files: `[Vehicles] sultan=i4-rally-turbo` (or `off`).
+The ini can change a car's engine without touching the files: `[Vehicles] kart=real-b-2t-250` (or `off`), with an id of
+the pack in use. Any other id is named in the log and the car keeps its engine. A car the pack does not know (one added by a
+mod) gets the engine as it is, with its stock exhaust.
+
+## Packs
+
+`Pack=` in the ini is the name of the folder to read: `Realistic`, `Vanilla`, or any other folder with the three files. A folder
+that does not exist, or lacks a file: Realistic is used, and the log says why. To write one: [MAKE_A_PACK.md](MAKE_A_PACK.md).
+
+The Realistic pack gives each car the engine of its real-life equivalent: real bore, stroke, compression, peak torque and
+power, idle and redline. A two-stroke diesel is written with twice its cylinders, since it fires at every turn.
+
+The Vanilla pack was written from the game itself: the layout from the engine modelled in each car (what is not modelled
+follows the cars with the same original sound), petrol or diesel from `handling.cfg`, the revs and the tone from measurements of the original sounds. The stock exhausts suit each car, with one or two outlets as in `handling.cfg` (`0x2000`: double) and a stack where the model's exhaust frame is high. No
+sample of the game is used.
 
 ## engines.json
 
-One object per engine id. The fields are those of the synth (the same as the profiles of the original simulator):
+One object per engine id, sorted by kind (petrol by cylinders, rotary, diesel, motorbikes), with the same fields in the same
+order. The fields:
 
 | Field | Meaning |
 |---|---|
-| `name`, `basis` | display name; what the numbers were estimated from |
+| `name`, `_cars` | display name; the cars that use the engine: a reminder written by `tidy_data.py`, `vehicles.json` decides |
 | `cylinders`, `engineType` | cylinder count; `piston` (default), `rotary`, `diesel` or `2-stroke` (a RenewedEngine addition) |
 | `turbo`, `turboSpool [start rpm, range]`, `turboBoost` (bar), `turboParallel` | turbo |
 | `turboSpec` | the turbo's hardware (a RenewedEngine addition): `inducer` (compressor inducer, mm; 0 or absent = from the displacement), `blades [full, splitter]`, `turbineBlades`, `valve` (`atmo`: vents to the air, `recirc`: back to the inlet, `none`: the charge surges back through the compressor; default `recirc`, `none` on a diesel), `gate` (`internal` or `external`), `piping` (charge pipes and intercooler, litres; 0 = from the displacement), `gain` (a level trim, 1 by default) |
@@ -82,8 +108,11 @@ One object per engine id. The fields are those of the synth (the same as the pro
 | `exhaustBanks` | which manifold each cylinder feeds |
 | `acoustics` | the engine geometry: `bore`, `stroke` (mm), `compression` (ratio), `valves` (per cylinder, 2-5), `rodRatio` (rod length / crank radius, ~3.3), `lobeSeparation` (cam lobe centres, degrees, 98-120: smaller = more overlap), `firing` order, `exCam`, `inCam` (degrees), `manifold {layout, primary [len m, d mm], primaryLens, cross, uppipe, secondary, dump}`, `intake {runner, throttle: single or itb, tb, plenum, duct, airbox, snorkel, filter: "cone" for an open cone instead of the airbox (automatic with a tuning exhaust)}`, `fan {ratio, blades}` (engine-driven fan), `fireAt` (degrees in the cycle where each cylinder fires, in firing order, for uneven firing such as a V-twin; a RenewedEngine addition), `blower {ratio, lobes, gain}` (a Roots supercharger's whine: crank ratio, pulses per blower turn, level; a RenewedEngine addition), `gearDrive` (0-1: the whirr of a timing gear train, big diesels and race engines), `caseCompression` (two-stroke: compression ratio of the crankcase, ~1.4) |
 | `soundTone` | mix of the synth: `bright`, `roar`, `pulse`, `noise`, `gain`, `intake`, `idleMap`, `closedMap`, `lope` (lumpy idle of a big cam), `elecFan`, `turbo` (gain of the turbo whistle, 1 by default) and `knock` (gain of the diesel clatter, 1 by default): both RenewedEngine additions; `idleGain` (dB, RenewedEngine): brings a quiet idle up below 2 kHz (its body, not its hiss nor the turbo), fading out as the revs or the throttle rise (set per car in its `line`, so the tuning lines keep it) |
+| `voice` | (RenewedEngine) the tone curve of the whole engine, fitted in the Vanilla pack to the tone of the original sound: `full` and `idle` (dB at 100, 200, 400, 800, 1600, 3200 and 6400 Hz, with the gas and at idle), `level` and `idleLevel` (dB), `liftLevel` (dB more with the foot off). Without it, the engine is heard as simulated |
+| `detail` | the small noises, set on the bikes and in the packs: all levels against a car's (1): `intake` (its level), `airbox` (pitch of the intake's resonances: a small airbox's is higher), `mech` and `mechTone` (level and pitch of the bare engine's noise), `chain` (0 = none), `uneven` (how much the cylinders differ), `jet` (hiss of the exhaust gas) |
 | `afterfire` | `fuel` (`carb`, `spi`, `mpi`, `di`, `race`), `overrunFuel`, `cutDelay`, `film`, `lambdaOverrun`, `limiter` and `shiftCut` (`fuel` or `ignition`), `als` (anti-lag), `overlap`, `factory` (0 to 1: how clean the factory's fuelling is set, fewer misfires and pops off the gas; 0.85 by itself on a stock line with a muffler that is not `straight`) |
 | `stockExhaust` | the exhaust line of this engine's cars, unless a car says otherwise |
+| `line` | this engine's change of that line, applied before the car's own |
 
 Manifold layouts the synth knows: `4-2-1`, `4-1`, `4-1-turbo`, `3-1x2`, `3-1x2-turbo`, `rotary-turbo`, and `zoomies`
 (RenewedEngine): one open pipe per cylinder, with an empty `line` and one tip per pipe. `chambers` (RenewedEngine): a
@@ -128,6 +157,6 @@ Both kinds can also carry:
 
 | Field | Meaning |
 |---|---|
-| `gainScale` | multiplies the loudness (`soundTone.gain`). A freer line is already louder, because the level is set on the stock line; in a car's `line` it brings the car to the loudness of its kind (measured A-weighted at full throttle against the Sultan: everyday cars 1 dB under it, trucks and supercars 0.5 to 1 dB over) |
+| `gainScale` | multiplies the loudness (`soundTone.gain`). Diesels, two-strokes and the rotary only: a four-stroke petrol engine's loudness comes from its power and its silencers, and `voice.level` (dB) moves it. A freer line is already louder, because the level is set on the stock line; in a car's `line` it brings the car to the loudness of its kind (measured A-weighted at full throttle against the Sultan: everyday cars 1 dB under it, trucks and supercars 0.5 to 1 dB over) |
 | `stockGain` | on a stock line only: multiplies the loudness of the car as it left the factory. Its tuning lines do not inherit it |
 | `soundTone {...}`, `afterfire {...}` | replace those engine fields |

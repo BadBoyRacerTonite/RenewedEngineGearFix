@@ -15,29 +15,35 @@ sound volume hook (mutes the game's engine,
 
 - **The game thread** only reads a few values per physics step (speed, pedal, gear, the car's matrix and the
   camera), runs the gearbox and pushes a small frame. It never waits for the audio.
-- **The gearbox** (`src/gearbox.cpp`) turns the game's speed and pedal into the revs, the throttle and the load of
+- **The gearbox** (`core/gearbox.cpp`) turns the game's speed and pedal into the revs, the throttle and the load of
   that car's own transmission: converter slip and lock-up, clutch, shift times, blips, flat shifts. With
   `[RealisticGearbox]` it also gives the car its push.
-- **The synth** (`src/synth`) is a physical engine model. Each cylinder (or rotor face) has its own volume, gas, burn and
+- **The synth** (`core/synth`) is a physical engine model. Each cylinder (or rotor face) has its own volume, gas, burn and
   valves or ports. A waveguide network carries what leaves it through the manifold and the exhaust line. A thermal
   model sets the gas temperature and so the speed of sound in the pipes. On top of that run the intake, a mechanical
   turbo model (compressor map, surge, wastegate, blow-off valve), the afterfire (unburnt fuel carried cell by cell down
   the line) and the rev limiter.
-- **The render** (`src/render.cpp`) places the exhaust, the intake and the engine block on the car model, makes the
+- **The render** (`core/render.cpp`) places the exhaust, the intake and the engine block on the car model, makes the
   cabin mix for the in-car view, and adds occlusion, the tunnel's reflections and a small reverb.
 
 The full description, with every game address used, is in [HOW_IT_WORKS.md](HOW_IT_WORKS.md).
 
 ## Source layout
 
+The code is in three folders: `core/` is the same on every platform (no game, Windows or Android code in it),
+`windows/` is the mod for the PC game, `android/` is the start of a port (see its [README](../android/README.md)).
+
 | Path | What it is |
 |---|---|
-| `src/main.cpp` | the ASI: hooks, the player's car, traffic selection, occlusion and tunnel probes, the ini |
-| `src/gearbox.*` | each car's transmission, fitted to the game's handling |
-| `src/catalog.*` | loads `engines.json`, `exhausts.json` and `vehicles.json` and merges them into one spec per car and exhaust part |
-| `src/audio.*` | the XAudio2 thread, voices, synth pool and background calibration |
-| `src/render.*` | placement, cabin mix, occlusion, tunnel, reverb, limiter |
-| `src/synth/` | the engine synth (`engine_synth.cpp`), the turbo (`turbo.cpp`), the car spec and a small JSON reader |
+| `core/gearbox.*` | each car's transmission, fitted to the game's handling |
+| `core/catalog.*` | loads a pack's `engines.json`, `exhausts.json` and `vehicles.json`, and merges them into one spec per car and exhaust part |
+| `core/audio.*` | the voices and their mix, the synth pool and background calibration |
+| `core/render.*` | placement, cabin mix, occlusion, tunnel, reverb, limiter |
+| `core/synth/` | the engine synth (`engine_synth.cpp`), the turbo (`turbo.cpp`), the car spec and a small JSON reader |
+| `windows/main.cpp` | the ASI: hooks, the player's car, traffic selection, occlusion and tunnel probes, the ini |
+| `windows/audio_xaudio2.cpp` | the sound output: the XAudio2 thread and the build thread |
+| `windows/telemetry.*` | the telemetry panel |
+| `android/speedtest/` | an app that measures if a phone can run the simulation |
 | `tests/offline.cpp` | `RenewedEngineTest`: renders a car offline to WAV + CSV, no game needed |
 | `data/` | the engines, exhaust lines, vehicles, and the default ini |
 | `tools/vehicle_table.py` | rebuilds the vehicle table of `docs/VEHICLES.md` from the game's data files |
@@ -52,7 +58,7 @@ cmake --build build --config Release
 ```
 
 `build/Release/RenewedEngine.asi` is the plugin. The C runtime is linked statically, so no redistributable is needed.
-To install a build, copy the asi into the game's `scripts` folder and `data/*.json` into `scripts/RenewedEngine/`.
+To install a build, copy the asi into the game's `scripts` folder, and the folders `data/Realistic/` and `data/Vanilla/` into `scripts/RenewedEngine/`.
 
 ## Settings that are not in the ini
 
@@ -90,6 +96,9 @@ RenewedEngineTest data sultan:exh_a_s out full
 | `limit` | 4 s on the rev limiter with the handbrake on |
 
 Environment variables:
+- `RE_PACK=Vanilla` uses that pack; without it, Realistic.
+- `RE_GEARS=6` gives the car six gears, as `[Gears]` of the ini.
+- `RE_SECONDS=<s>` stops early.
 - `RE_VIEW=in` renders the cabin mix instead of the chase camera.
 - `RE_CAR=gears,top speed,acceleration,k` sets the handling of another car.
 - `RE_TUNNEL=<metres to the walls>` puts the car in a tunnel.
@@ -109,10 +118,11 @@ Environment variables:
 ## Adding or changing an engine
 
 The engines, exhaust lines and cars are data, not code:
-- **`data/engines.json`:** one entry per engine. It holds the cylinders and their layout, the rev range, the torque
+- **`data/Realistic/`, `data/Vanilla/`:** the two packs. Each is complete: a change to a car goes in both if both need it.
+- **`<pack>/engines.json`:** one entry per engine. It holds the cylinders and their layout, the rev range, the torque
   curve, the gears, the turbo hardware, the fuel system and the limiter type.
-- **`data/exhausts.json`:** the exhaust lines, pipe by pipe.
-- **`data/vehicles.json`:** each game model's engine, its own tuning, its transmission, and which tuning part selects
+- **`exhausts.json`** in each pack: its exhaust lines, pipe by pipe. The Vanilla ones are named after its engines (`v10-super-dual`).
+- **`<pack>/vehicles.json`:** each game model's engine, its own tuning, its transmission, and which tuning part selects
   which exhaust line.
 
 Every field is described in [DATA_FORMAT.md](DATA_FORMAT.md), and where each engine's numbers come from is

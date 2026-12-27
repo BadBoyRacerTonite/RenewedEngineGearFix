@@ -1,7 +1,7 @@
 // RenewedEngine: procedural engine sounds and gearboxes for GTA San Andreas 1.0 US.
-//  - sound: a physical engine synth (src/synth), rendered on its own XAudio2 thread; the game's own engine sounds of
+//  - sound: a physical engine synth (core/synth), rendered on its own XAudio2 thread; the game's own engine sounds of
 //    those cars are muted (horn, radio, tyres, crashes, doors stay vanilla). The engine comes from the catalog
-//    (RenewedEngine\engines.json, exhausts.json, vehicles.json); the exhaust tuning part fitted picks the exhaust line.
+//    (RenewedEngine\<pack>\engines.json, exhausts.json, vehicles.json); the exhaust tuning part fitted picks the exhaust line.
 //  - gearbox: it only listens by default (the game's push is left whole) and gives the synth its gear and revs. With
 //    [RealisticGearbox] Enabled=1 the player's car is pushed by its engine's torque. AI driving is never touched.
 // Every address is for gta_sa.exe 1.0 US.
@@ -14,9 +14,7 @@
 #include <cstdio>
 #include <cstring>
 #include <cwchar>
-#include <iterator>
 #include <map>
-#include <sstream>
 #include <mutex>
 #include <set>
 #include <string>
@@ -215,12 +213,6 @@ std::vector<std::string> DataLines(const wchar_t* rel) {
   fclose(f);
   return out;
 }
-// data\vehicles.ide: like the game, a comma or a blank ends a field (the Emperor's line has only tabs after its name)
-std::vector<std::string> SplitFields(std::string s) {
-  for (char& c : s) if (c == ',') c = ' ';
-  std::istringstream in(s);
-  return {std::istream_iterator<std::string>(in), {}};
-}
 std::vector<std::string> SplitComma(const std::string& s) {
   std::vector<std::string> out;
   size_t a = 0;
@@ -234,10 +226,7 @@ std::vector<std::string> SplitComma(const std::string& s) {
 }
 
 void LoadCatalog() {
-  // data\vehicles.ide: model ids; data\carmods.dat: the parts each car can get; veh_mods.ide: the exhaust part models
-  std::map<std::string, int> ids;
-  for (const std::string& l : DataLines(L"data\\vehicles.ide"))
-    if (auto f = SplitFields(l); f.size() > 4 && isdigit(static_cast<unsigned char>(f[0][0]))) ids[f[1]] = atoi(f[0].c_str());
+  // data\carmods.dat: the parts each car can get; veh_mods.ide: the exhaust part models
   std::map<std::string, std::vector<std::string>> mountable;
   bool mods = false;
   for (const std::string& l : DataLines(L"data\\carmods.dat")) {
@@ -249,29 +238,50 @@ void LoadCatalog() {
   for (const std::string& l : DataLines(L"data\\maps\\veh_mods\\veh_mods.ide"))
     if (auto f = SplitComma(l); f.size() > 2 && f[1].rfind("exh_", 0) == 0) g_exhaustParts[atoi(f[0].c_str())] = f[1];
 
-  // [Vehicles] of the ini: car = engine id, or off
-  std::map<std::string, std::string> over;
-  wchar_t sec[8192];
-  const DWORD n = GetPrivateProfileSectionW(L"Vehicles", sec, 8192, IniPath().c_str());
-  for (const wchar_t* e = sec; e < sec + n && *e; e += wcslen(e) + 1) {
-    const std::string line = Narrow(e);
-    const size_t eq = line.find('=');
-    if (line[0] == ';' || eq == std::string::npos) continue;
-    const std::string car = Lower(Trim(line.substr(0, eq))), eng = Lower(Trim(line.substr(eq + 1)));
-    if (!car.empty() && !eng.empty()) over[car] = eng;
+  // [Vehicles] of the ini: car = engine id, or off; [Gears]: car = number of gears
+  auto carLines = [](const wchar_t* section) {
+    std::map<std::string, std::string> out;
+    static wchar_t sec[8192];
+    const DWORD n = GetPrivateProfileSectionW(section, sec, 8192, IniPath().c_str());
+    for (const wchar_t* e = sec; e < sec + n && *e; e += wcslen(e) + 1) {
+      const std::string line = Narrow(e);
+      const size_t eq = line.find('=');
+      if (line[0] == ';' || eq == std::string::npos) continue;
+      const std::string car = Lower(Trim(line.substr(0, eq))), value = Lower(Trim(line.substr(eq + 1)));
+      if (!car.empty() && !value.empty()) out[car] = value;
+    }
+    return out;
+  };
+  const std::map<std::string, std::string> over = carLines(L"Vehicles");
+  std::map<std::string, int> gears;
+  for (const auto& [car, count] : carLines(L"Gears")) {
+    const int n = atoi(count.c_str());
+    if (n >= 1 && n <= re::kMaxGears) gears[car] = n;
+    else Log("gears of '%s': '%s' is not a number from 1 to %d", car.c_str(), count.c_str(), re::kMaxGears);
   }
 
-  g_cat = re::LoadCatalog(g_base, over, mountable, &Log);  // (the folder named like the .asi, next to it)
+  // Pack: the name of a folder of the data (ours, or anybody's)
+  const std::string pack = Trim(Narrow(IniStr(L"RenewedEngine", L"Pack", L"Realistic").c_str()));
+  g_cat = re::LoadCatalog(g_base, over, mountable, &Log, pack, gears);  // (the folder named like the .asi, next to it)
+  Log("pack: %s", g_cat.pack.c_str());
   Log("catalog: %d engines, %d exhaust lines, %d cars with a synthesized engine, %d profiles",
       g_cat.engines, g_cat.exhausts, int(g_cat.vehicles.size()), int(g_cat.profiles.size()));
+}
+
+// The model ids of the cars, asked to the game once its models are listed: an added car is found whatever added it
+// (Mod Loader, an .ide of its own...). CModelInfo::GetModelInfo(name, &id) (0x4C5940); a limit adjuster keeps it right.
+void FindModels() {
+  using GetModelInfoFn = uint8_t*(__cdecl*)(const char*, int*);
+  using GetTypeFn = uint8_t(__thiscall*)(void*);
+  std::string missing;
   for (const auto& [name, car] : g_cat.vehicles) {
-    auto it = ids.find(name);
-    if (it == ids.end()) {
-      Log("  %s: not in data\\vehicles.ide", name.c_str());
-      continue;
-    }
-    g_modelCar[it->second] = &car;
+    int id = -1;
+    uint8_t* mi = reinterpret_cast<GetModelInfoFn>(0x4C5940)(name.c_str(), &id);
+    if (mi && id >= 0 && reinterpret_cast<GetTypeFn>(At<void**>(mi, 0)[4])(mi) == 6) g_modelCar[id] = &car;  // (6 = vehicle)
+    else missing += " " + name;
   }
+  Log("cars found in the game: %d", int(g_modelCar.size()));
+  if (!missing.empty()) Log("no such car in the game:%s", missing.c_str());
 }
 
 // The exhaust tuning part fitted to the car (its model name), or "" for the stock exhaust.
@@ -483,7 +493,7 @@ struct Mute {
 };
 std::vector<Mute> g_mutes;
 void MuteSet(void* ent, double now) {
-  if (!g_muteVanilla) return;
+  if (!g_muteVanilla || !re::AudioRunning()) return;  // (no sound of ours: the game's stays)
   for (Mute& m : g_mutes)
     if (m.ent == ent) { m.t = now; return; }
   g_mutes.push_back({ent, now});
@@ -640,49 +650,67 @@ double AirSpeed(uint8_t* veh, const Weather& w) {
 }
 
 // ---- flames out of the exhaust when it bangs: the game's muzzle flash ("gunflash"), as Fx_c::TriggerGunshot makes
-// it without an entity (0x4A0EE6..): FxManager_c::FxRwMatrixCreate 0x4A9440, Fx_c::CreateMatFromVec 0x49E950,
-// FxManager_c::CreateFxSystem 0x4A9BE0, FxSystem_c::CopyParentMatrix 0x4AA890, PlayAndKill 0x4AA3D0,
-// FxManager_c::FxRwMatrixDestroy 0x4A9460 (g_fxMan 0xA9AE80, g_fx 0xA9AE00)
+// it without an entity (0x4A0EE6..): Fx_c::CreateMatFromVec 0x49E950,
+// FxManager_c::CreateFxSystem 0x4A9BE0, PlayAndKill 0x4AA3D0 (g_fxMan 0xA9AE80, g_fx 0xA9AE00).
+// It burns for 0.1 s: the effect keeps reading the matrix it was given, which is moved along with the car.
 bool g_flamesOn = true;
 void* const kFxMan = reinterpret_cast<void*>(0xA9AE80);
 void* const kFx = reinterpret_cast<void*>(0xA9AE00);
-void SpawnFlame(const float* pos, const float* dir) {
-  using MatCreate = void*(__thiscall*)(void*);
-  using MatFromVec = void(__thiscall*)(void*, void*, const float*, const float*);
+struct Flame {
+  alignas(16) float mat[16] = {};  // an RwMatrix of ours, always there: an old effect may still point to it
+  uint8_t* veh = nullptr;  // null: burnt out
+  int model = 0;
+  float at[3] = {};        // on the car: right, forward, up
+  double end = 0;
+};
+Flame g_flames[32];
+size_t g_nextFlame = 0;
+void PlaceFlame(Flame& f) {
+  using MatFromVec = void(__thiscall*)(void*, float*, const float*, const float*);
+  const float* m = At<float*>(f.veh, V_Matrix);
+  if (!m) return;
+  const float* v = reinterpret_cast<const float*>(f.veh + 0x44);  // move speed: the car is there at the end of this step
+  float pos[3], dir[3];
+  for (int i = 0; i < 3; i++) {
+    pos[i] = m[12 + i] + m[i] * f.at[0] + m[4 + i] * f.at[1] + m[8 + i] * f.at[2] + v[i] * TimeStep();
+    dir[i] = -m[4 + i] + 0.15f * m[8 + i];
+  }
+  reinterpret_cast<MatFromVec>(0x49E950)(kFx, f.mat, pos, dir);
+}
+void SpawnFlame(uint8_t* veh, float x, float y, float z) {
   using Create = void*(__thiscall*)(void*, const char*, const float*, void*, bool);
   using SysFn = void(__thiscall*)(void*);
-  using MatDestroy = void(__thiscall*)(void*, void*);
-  void* mat = reinterpret_cast<MatCreate>(0x4A9440)(kFxMan);
-  if (!mat) return;
-  reinterpret_cast<MatFromVec>(0x49E950)(kFx, mat, pos, dir);
+  Flame& f = g_flames[g_nextFlame++ % std::size(g_flames)];
+  f.veh = veh;
+  f.model = At<int16_t>(veh, V_Model);
+  f.at[0] = x, f.at[1] = y, f.at[2] = z;
+  f.end = re::AudioNow() + 0.15;
+  PlaceFlame(f);
   const float zero[3] = {0, 0, 0};
-  if (void* sys = reinterpret_cast<Create>(0x4A9BE0)(kFxMan, "gunflash", zero, mat, false)) {
-    reinterpret_cast<SysFn>(0x4AA890)(sys);  // its own copy of the matrix: ours goes back at once
-    reinterpret_cast<SysFn>(0x4AA3D0)(sys);
+  if (void* sys = reinterpret_cast<Create>(0x4A9BE0)(kFxMan, "gunflash", zero, f.mat, false)) reinterpret_cast<SysFn>(0x4AA3D0)(sys);
+}
+void MoveFlames() {
+  const Pool* pool = VehiclePool();
+  const double now = re::AudioNow();
+  for (Flame& f : g_flames) {
+    if (!f.veh) continue;
+    if (now > f.end || !pool || !InPool(*pool, f.veh) || At<int16_t>(f.veh, V_Model) != f.model) f.veh = nullptr;
+    else PlaceFlame(f);
   }
-  reinterpret_cast<MatDestroy>(0x4A9460)(kFxMan, mat);
 }
 // n flames of this energy at the car's exhaust (and its mirror for a double exhaust: handling flag 0x2000, as the
 // game's nitro does)
 void ExhaustFlames(uint8_t* veh, const Sources& S, int n, double energy) {
   if (!g_flamesOn || n <= 0 || GameSilent() || CamDist(veh) > 70) return;
-  const float* m = At<float*>(veh, V_Matrix);
-  if (!m) return;
   const uint8_t* h = At<uint8_t*>(veh, V_Handling);
   const bool dual = h && (At<uint32_t>(h, 0xCC) & 0x2000);
   // where the smoke comes out (else the sound's exhaust: right, up, back to the model frame)
   const float lx = S.pipeOk ? S.pipe[0] : float(S.src[0].x), ly = S.pipeOk ? S.pipe[1] : float(-S.src[0].z),
               lz = S.pipeOk ? S.pipe[2] : float(S.src[0].y);
-  const float dir[3] = {-m[4] + 0.15f * m[8], -m[5] + 0.15f * m[9], -m[6] + 0.15f * m[10]};
   const int shots = std::min(n, 2) + (energy / std::max(1, n) > 0.6 ? 1 : 0);  // a big bang: a bigger flash
   for (int side = 0; side < (dual ? 2 : 1); side++) {
     const float x = side ? -lx : lx;
-    for (int k = 0; k < shots; k++) {
-      const float back = 0.08f * k;  // a second flash a little further out
-      const float p[3] = {m[12] + m[0] * x + m[4] * (ly - back) + m[8] * lz, m[13] + m[1] * x + m[5] * (ly - back) + m[9] * lz,
-                          m[14] + m[2] * x + m[6] * (ly - back) + m[10] * lz};
-      SpawnFlame(p, dir);
-    }
+    for (int k = 0; k < shots; k++) SpawnFlame(veh, x, ly - 0.08f * k, lz);  // a second flash a little further out
   }
 }
 
@@ -887,7 +915,9 @@ void TrafficSound(uint8_t* veh, TrafficCar& t, const re::GearboxIn& in, const re
     t.hidden = f.pose.occl > 0.5;
   }
   double fe = 0;
-  if (const int fl = re::AudioPush(f, &fe)) ExhaustFlames(veh, t.src, fl, fe);
+  const int fl = re::AudioPush(f, &fe);
+  if (fl < 0) return;  // no voice free: the game's sound stays
+  ExhaustFlames(veh, t.src, fl, fe);
   MuteSet(veh + V_Audio, now);
 }
 
@@ -960,8 +990,7 @@ void ParkedTick(const Pool& pool, double now) {
     f.gain = DistFade(dist);
     f.light = g_leftFar = IsFar(dist, g_leftFar);
   }
-  re::AudioPush(f);
-  MuteSet(g_veh + V_Audio, now);
+  if (re::AudioPush(f) >= 0) MuteSet(g_veh + V_Audio, now);
 }
 // Most traffic never reaches the drive hook: a car on its path with nobody near it is "simple" (CAutomobile::ProcessAI,
 // vtable +0x108, moves it along the path and skips the physics) until something hits it. Every tick, each car with
@@ -1180,9 +1209,10 @@ double OnDrive(uint8_t* veh, double thrust, float gas, uint8_t vanillaGear, floa
     g_telAt = now;
   }
   double fe = 0;
-  if (const int fl = re::AudioPush(f, &fe)) ExhaustFlames(veh, g_srcs, fl, fe);
+  const int fl = re::AudioPush(f, &fe);
+  ExhaustFlames(veh, g_srcs, fl, fe);
   g_lastTick = now;
-  MuteSet(veh + V_Audio, now);
+  if (fl >= 0) MuteSet(veh + V_Audio, now);
 
   if (g_log) {
     if (now - g_statT > 30) {
@@ -1273,8 +1303,10 @@ void __cdecl TickHook() {
     first = false;
     const Pool* pool = VehiclePool();
     Log("first tick: room for %d vehicles, model table at %08X", pool ? pool->size : 0, unsigned(reinterpret_cast<uintptr_t>(ModelTable())));
+    FindModels();
   }
   g_tick++;
+  MoveFlames();
   TrafficScan();
 }
 
@@ -1287,6 +1319,7 @@ void ForgetCars() {
   g_left.clear();
   g_hide.clear();
   g_mutes.clear();
+  for (Flame& f : g_flames) f.veh = nullptr;
 }
 template <int I> void __cdecl RestartHook() {
   ForgetCars();
@@ -1336,7 +1369,7 @@ void Init() {
   if (!IniBool(L"RenewedEngine", L"Enabled", true)) { Log("off (Enabled=0)"); return; }
   ReadSettings();
   LoadCatalog();
-  if (g_modelCar.empty()) { Log("no car has a synthesized engine: nothing to do"); return; }
+  if (g_cat.vehicles.empty()) { Log("no car has a synthesized engine: nothing to do"); return; }
 
   // cTransmission::CalculateDriveAcceleration, for the cars and for the bikes (in1, in2 are null there)
   if (!HookCall("cars", 0x6B27F4, &DriveHook, g_origDrive, 0x6D05E0)) return;

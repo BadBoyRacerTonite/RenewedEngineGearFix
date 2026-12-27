@@ -1,0 +1,1119 @@
+{
+  "_readme": "The engine, the exhaust, the gearbox and the tuning parts of each car. line: its changes to the engine's exhaust; set: any engine field, for this car only; parts: tuning part -> exhaust line (exhausts.json). Fields: docs/DATA_FORMAT.md.",
+
+  "parts": {"exh_b_s": "tf-small", "exh_b_m": "tf-medium", "exh_b_l": "tf-large", "exh_b_t": "tf-twin", "exh_b_ts": "tf-upswept"},
+
+  "vehicles": {
+    "sultan": {
+      "engine": "i4-rally-turbo",
+      "line": {"soundTone": {"idleGain": 16.0}},
+      "transmission": {"type": "dual", "style": "sporty"},
+      "parts": {"exh_a_s": "sultan-alien", "exh_c_s": "sultan-xflow"}
+    },
+
+    "bravura": {
+      "engine": "real-i4-2.5-pushrod",
+      "line": {"lenScale": 1.0, "mufflerScale": [0.85, 1.0], "soundTone": {"bright": 0.987}},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.62, "slip": 0.06},
+      "set": {"gears": [-2.4, 0, 2.71, 1.55, 1.0], "finalDrive": 3.4}
+    },
+
+    "previon": {
+      "engine": "real-i4-1.8-twin-carb",
+      "line": {"lenScale": 1.08, "mufflerScale": [0.85, 1.0], "soundTone": {"bright": 0.987}},
+      "transmission": {"type": "converter", "style": "calm", "lockup": 4, "upTime": 0.55, "slip": 0.05},
+      "set": {"gears": [-2.3, 0, 2.8, 1.55, 1.0, 0.7], "finalDrive": 3.6}
+    },
+
+    "cadrona": {
+      "engine": "real-v6-3.1",
+      "line": {"lenScale": 0.92, "mufflerScale": [0.85, 1.0]},
+      "transmission": {"type": "driver", "style": "normal", "upTime": 0.55}
+    },
+
+    "primo": {
+      "engine": "real-i4-2.0-sedan",
+      "line": {"lenScale": 1.12, "mufflerScale": [1.38, 1.21], "soundTone": {"bright": 0.852}},
+      "transmission": {"type": "converter", "style": "calm", "lockup": 3, "upTime": 0.52, "slip": 0.04},
+      "set": {"gears": [-2.4, 0, 2.71, 1.55, 1.0], "finalDrive": 3.2}
+    },
+
+    "rumpo": {
+      "engine": "real-v6-3.9-van",
+      "line": {"lenScale": 1.3, "mufflerScale": [0.85, 1.0]},
+      "transmission": {"type": "driver", "style": "calm", "upTime": 0.8, "downTime": 0.7},
+      "set": {"finalDrive": 4.4}
+    },
+
+    "blistac": {
+      "engine": "real-i4-1.6-sport",
+      "line": {"lenScale": 0.95, "soundTone": {"bright": 1.1}},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.36},
+      "set": {"finalDrive": 4.6}
+    },
+
+    "club": {
+      "engine": "real-i4-1.8-gti",
+      "line": {"lenScale": 1.05, "mufflerScale": [1.1, 1.05]},
+      "transmission": {"type": "driver", "style": "normal", "upTime": 0.42}
+    },
+
+    "flash": {
+      "engine": "real-i4-2.0-turbo-hatch",
+      "line": {"lenScale": 0.9},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.34},
+      "parts": {"exh_a_f": "waa-alien", "exh_c_f": "waa-xflow"}
+    },
+
+    "stratum": {
+      "engine": "real-i4-2.2-wagon",
+      "line": {"lenScale": 1.15, "mufflerScale": [1.1, 1.1], "tips": {"n": 2, "d": 55}},
+      "transmission": {"type": "driver", "style": "normal", "upTime": 0.45},
+      "parts": {"exh_a_st": "waa-alien", "exh_c_st": "waa-xflow"}
+    },
+
+    "uranus": {
+      "engine": "real-i4-2.0-turbo-coupe",
+      "line": {"lenScale": 1.0},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.36},
+      "parts": {"exh_a_u": "waa-alien", "exh_c_u": "waa-xflow"}
+    },
+
+    "zr350": {
+      "engine": "rotary-turbo",
+      "line": {"lenScale": 1.0, "gainScale": 0.95, "soundTone": {"idleGain": 6}},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.32}
+    },
+
+    "elegy": {
+      "engine": "i6-turbo-sport",
+      "line": {"lenScale": 1.05, "soundTone": {"idleGain": 16.0}, "gainScale": 0.843},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.33},
+      "parts": {"exh_a_l": "waa-alien", "exh_c_l": "waa-xflow"}
+    },
+
+    "jester": {
+      "engine": "real-i6-3.0-twin-turbo",
+      "line": {"lenScale": 0.95, "soundTone": {"bright": 1.2}},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.35},
+      "parts": {"exh_a_j": "waa-alien", "exh_c_j": "waa-xflow"}
+    },
+
+    "euros": {
+      "engine": "v6-turbo-sport",
+      "line": {"lenScale": 1.0, "soundTone": {"roar": 0.44, "idleGain": 16.0}, "gainScale": 0.903},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.34}
+    },
+
+    "alpha": {
+      "engine": "real-v6-3.0-twin-turbo",
+      "line": {"lenScale": 1.1, "mufflerScale": [1.05, 1.05], "tips": {"n": 1, "d": 90}},
+      "transmission": {"type": "driver", "style": "normal", "upTime": 0.4}
+    },
+
+    "cabbie": {
+      "engine": "real-i6-4.1-cab",
+      "line": {"lenScale": 1.1, "mufflerScale": [0.85, 1.0], "soundTone": {"bright": 0.624}},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.66, "slip": 0.06}
+    },
+
+    "manana": {
+      "engine": "real-i4-2.2-economy",
+      "line": {"lenScale": 0.85, "tips": {"d": 42}, "mufflerScale": [0.85, 1.0]},
+      "transmission": {"type": "driver", "style": "calm", "upTime": 0.75},
+      "set": {"gears": [-3.3, 0, 3.3, 1.8, 1.0], "finalDrive": 3.9}
+    },
+
+    "peren": {
+      "engine": "real-i6-3.8-wagon",
+      "line": {"lenScale": 1.2, "mufflerScale": [1.2, 1.1], "soundTone": {"bright": 0.585}},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.6, "slip": 0.05}
+    },
+
+    "sentinel": {
+      "engine": "real-i6-3.4-sedan",
+      "line": {"lenScale": 1.0},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.42, "blip": true}
+    },
+
+    "admiral": {
+      "engine": "real-i6-2.8-sedan",
+      "line": {"lenScale": 1.1, "mufflerScale": [0.85, 1.0], "soundTone": {"bright": 0.741}},
+      "transmission": {"type": "converter", "style": "normal", "lockup": 4, "upTime": 0.4, "downTime": 0.3,
+                       "slip": 0.03},
+      "set": {"gears": [-2.3, 0, 2.8, 1.55, 1.0, 0.7], "finalDrive": 3.45}
+    },
+
+    "fortune": {
+      "engine": "real-v6-3.8",
+      "line": {"lenScale": 0.95, "tips": {"n": 2, "d": 50}, "mufflerScale": [1.2, 1.1],
+               "soundTone": {"bright": 0.663}},
+      "transmission": {"type": "converter", "style": "normal", "lockup": 4, "upTime": 0.42, "downTime": 0.32,
+                       "slip": 0.04},
+      "set": {"finalDrive": 3.55}
+    },
+
+    "intruder": {
+      "engine": "real-v6-3.0-sedan",
+      "line": {"lenScale": 1.1, "mufflerScale": [0.85, 1.0], "soundTone": {"bright": 0.663}},
+      "transmission": {"type": "converter", "style": "calm", "lockup": 4, "upTime": 0.5, "downTime": 0.36,
+                       "slip": 0.05}
+    },
+
+    "sunrise": {
+      "engine": "real-v6-3.1",
+      "line": {"lenScale": 1.04, "mufflerScale": [0.85, 1.0], "soundTone": {"bright": 0.702}},
+      "transmission": {"type": "converter", "style": "calm", "lockup": 4, "upTime": 0.52, "downTime": 0.38,
+                       "slip": 0.05}
+    },
+
+    "vincent": {
+      "engine": "real-i6-2.5-sedan",
+      "line": {"lenScale": 1.0, "mufflerScale": [0.85, 1.0]},
+      "transmission": {"type": "converter", "style": "calm", "lockup": 3, "upTime": 0.48, "downTime": 0.34,
+                       "slip": 0.04},
+      "set": {"gears": [-2.4, 0, 2.71, 1.55, 1.0], "finalDrive": 2.97}
+    },
+
+    "willard": {
+      "engine": "real-v6-3.3",
+      "line": {"lenScale": 1.06, "mufflerScale": [0.85, 1.0], "soundTone": {"bright": 0.663}},
+      "transmission": {"type": "converter", "style": "calm", "lockup": 3, "upTime": 0.5, "downTime": 0.36,
+                       "slip": 0.05},
+      "set": {"gears": [-2.4, 0, 2.71, 1.55, 1.0], "finalDrive": 3.08}
+    },
+
+    "emperor": {
+      "engine": "real-v8-4.5-dohc",
+      "line": {"lenScale": 1.06, "mufflerScale": [0.9, 1.0]},
+      "transmission": {"type": "converter", "style": "calm", "lockup": 4, "upTime": 0.45, "downTime": 0.34,
+                       "slip": 0.04},
+      "set": {"gears": [-2.3, 0, 2.8, 1.55, 1.0, 0.7], "finalDrive": 3.3}
+    },
+
+    "merit": {
+      "engine": "real-v6-3.0-dohc",
+      "line": {"lenScale": 1.12, "mufflerScale": [0.85, 1.0], "soundTone": {"bright": 0.624}},
+      "transmission": {"type": "converter", "style": "normal", "lockup": 3, "upTime": 0.4, "downTime": 0.3,
+                       "slip": 0.03}
+    },
+
+    "nebula": {
+      "engine": "real-v6-3.8",
+      "line": {"lenScale": 0.96, "tips": {"d": 54}, "mufflerScale": [1.0, 1.3], "soundTone": {"bright": 0.741}},
+      "transmission": {"type": "converter", "style": "normal", "lockup": 4, "upTime": 0.38, "downTime": 0.28,
+                       "slip": 0.03},
+      "set": {"finalDrive": 3.43}
+    },
+
+    "solair": {
+      "engine": "real-v6-3.8",
+      "line": {"lenScale": 1.25, "mufflerScale": [1.0, 1.0], "soundTone": {"bright": 0.608}},
+      "transmission": {"type": "converter", "style": "calm", "lockup": 3, "upTime": 0.55, "downTime": 0.4,
+                       "slip": 0.05},
+      "set": {"gears": [-2.4, 0, 2.71, 1.55, 1.0], "finalDrive": 2.73}
+    },
+
+    "copcarla": {
+      "engine": "real-v8-5.7-sedan",
+      "line": {"mufflerScale": [0.85, 0.9]},
+      "transmission": {"type": "converter", "style": "sporty", "lockup": 4, "upTime": 0.28, "downTime": 0.22,
+                       "slip": 0.02},
+      "set": {"finalDrive": 3.55}
+    },
+
+    "copcarsf": {
+      "engine": "real-v8-5.7-sedan",
+      "line": {"lenScale": 1.08, "mufflerScale": [0.85, 0.95]},
+      "transmission": {"type": "converter", "style": "sporty", "lockup": 4, "upTime": 0.3, "downTime": 0.22,
+                       "slip": 0.02},
+      "set": {"finalDrive": 3.55}
+    },
+
+    "copcarvg": {
+      "engine": "real-v8-5.7-sedan",
+      "line": {"lenScale": 0.94, "tips": {"n": 1}},
+      "transmission": {"type": "converter", "style": "sporty", "lockup": 4, "upTime": 0.32, "downTime": 0.24,
+                       "slip": 0.025},
+      "set": {"finalDrive": 3.45}
+    },
+
+    "premier": {
+      "engine": "real-v8-5.7-sedan",
+      "line": {"lenScale": 1.04, "mufflerScale": [0.85, 1.0], "soundTone": {"bright": 0.702}},
+      "transmission": {"type": "converter", "style": "normal", "lockup": 4, "upTime": 0.38, "downTime": 0.28,
+                       "slip": 0.03},
+      "set": {"finalDrive": 3.08}
+    },
+
+    "taxi": {
+      "engine": "real-v8-5.0-taxi",
+      "line": {"lenScale": 0.97, "mufflerScale": [0.85, 1.0], "soundTone": {"bright": 0.702}},
+      "transmission": {"type": "converter", "style": "calm", "lockup": 3, "upTime": 0.46, "downTime": 0.32,
+                       "slip": 0.05, "upLight": 0.28}
+    },
+
+    "glendale": {
+      "engine": "real-v8-5.9-bigblock",
+      "line": {"lenScale": 1.05, "soundTone": {"lope": 0.2}},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.65, "slip": 0.06},
+      "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 2.73}
+    },
+
+    "glenshit": {
+      "engine": "real-v8-5.9-bigblock",
+      "line": {"lenScale": 1.05, "mufflerScale": [0.6, 0.7], "soundTone": {"lope": 0.3}},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.75, "slip": 0.08, "upLight": 0.27},
+      "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 2.73}
+    },
+
+    "oceanic": {
+      "engine": "real-v8-4.6-smallblock",
+      "line": {"lenScale": 1.15, "mufflerScale": [1.2, 1.1], "soundTone": {"bright": 0.7}},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.7, "slip": 0.06},
+      "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 2.73}
+    },
+
+    "tornado": {
+      "engine": "real-v8-4.6-smallblock",
+      "line": {"lenScale": 0.95, "tips": {"n": 1, "len": 0.2}, "soundTone": {"lope": 0.25}},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.62, "slip": 0.06},
+      "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 3.08},
+      "parts": {"exh_lr_t1": "loco-low-1", "exh_lr_t2": "loco-low-2"}
+    },
+
+    "hermes": {
+      "engine": "real-v8-4.2-flathead",
+      "line": {"lenScale": 1.1, "mufflerScale": [1.1, 0.9], "soundTone": {"bright": 0.72, "lope": 0.3}},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.72, "slip": 0.07},
+      "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 3.23}
+    },
+
+    "remingtn": {
+      "engine": "real-v8-7.5-luxury",
+      "line": {"lenScale": 0.98},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.6, "slip": 0.05},
+      "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 3.08},
+      "parts": {"exh_lr_rem1": "loco-low-1", "exh_lr_rem2": "loco-low-2"}
+    },
+
+    "broadway": {
+      "engine": "real-v8-5.7-flathead",
+      "line": {"lenScale": 1.02, "mufflerScale": [0.95, 1.0], "soundTone": {"lope": 0.22}},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.66, "slip": 0.06},
+      "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 2.93},
+      "parts": {"exh_lr_br1": "loco-low-1", "exh_lr_br2": "loco-low-2"}
+    },
+
+    "esperant": {
+      "engine": "real-v8-8.2-luxury",
+      "line": {"lenScale": 1.08, "mufflerScale": [1.1, 1.05]},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.64, "slip": 0.06}
+    },
+
+    "majestic": {
+      "engine": "real-v6-3.8-coupe",
+      "line": {"lenScale": 0.96, "tips": {"n": 2, "d": 50}},
+      "transmission": {"type": "converter", "style": "normal", "upTime": 0.5, "slip": 0.05},
+      "set": {"finalDrive": 3.08}
+    },
+
+    "tahoma": {
+      "engine": "real-v8-5.0-taxi",
+      "line": {"lenScale": 1.0, "tips": {"n": 2, "d": 54}},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.62, "slip": 0.05},
+      "set": {"finalDrive": 3.08}
+    },
+
+    "greenwoo": {
+      "engine": "real-v8-5.2",
+      "line": {"lenScale": 1.12, "mufflerScale": [1.15, 1.0], "soundTone": {"bright": 0.7}},
+      "transmission": {"type": "converter", "style": "calm", "lockup": 4, "upTime": 0.6, "slip": 0.05}
+    },
+
+    "regina": {
+      "engine": "real-v8-5.0-wagon",
+      "line": {"lenScale": 1.15},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.66, "slip": 0.06},
+      "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 2.73}
+    },
+
+    "romero": {
+      "engine": "real-v8-5.0-wagon",
+      "line": {"lenScale": 1.25, "mufflerScale": [1.2, 1.1], "soundTone": {"bright": 0.68}},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.75, "slip": 0.06, "upLight": 0.27},
+      "set": {"finalDrive": 3.08}
+    },
+
+    "virgo": {
+      "engine": "real-v8-6.6-luxury",
+      "line": {"lenScale": 0.97, "tips": {"n": 2, "d": 50}, "soundTone": {"lope": 0.2}},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.6, "slip": 0.05},
+      "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 2.93}
+    },
+
+    "washing": {
+      "engine": "real-v8-5.0-luxury",
+      "line": {"lenScale": 1.1, "tips": {"n": 2, "d": 54}, "mufflerScale": [1.1, 1.05]},
+      "transmission": {"type": "converter", "style": "normal", "lockup": 4, "upTime": 0.5, "slip": 0.04}
+    },
+
+    "elegant": {
+      "engine": "real-v8-5.7-sedan",
+      "line": {"lenScale": 1.12, "mufflerScale": [1.25, 1.15], "tips": {"n": 2, "d": 54}},
+      "transmission": {"type": "converter", "style": "calm", "lockup": 4, "upTime": 0.58, "slip": 0.05}
+    },
+
+    "stretch": {
+      "engine": "real-v8-4.6-ohc",
+      "line": {"lenScale": 1.6, "mufflerScale": [1.3, 1.15], "tips": {"n": 2, "d": 54}},
+      "transmission": {"type": "converter", "style": "calm", "lockup": 4, "upTime": 0.65, "slip": 0.05}
+    },
+
+    "voodoo": {
+      "engine": "real-v8-5.7-w",
+      "line": {"lenScale": 1.1, "mufflerScale": [1.2, 1.1], "soundTone": {"lope": 0.5}},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.55, "slip": 0.06},
+      "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 3.23}
+    },
+
+    "stallion": {
+      "engine": "real-v8-6.5",
+      "line": {"lenScale": 0.95},
+      "transmission": {"type": "driver", "style": "normal", "upTime": 0.55}
+    },
+
+    "sabre": {
+      "engine": "real-v8-7.5-rocket",
+      "line": {"lenScale": 1.0},
+      "transmission": {"type": "driver", "style": "normal", "upTime": 0.5}
+    },
+
+    "buccanee": {
+      "engine": "real-v8-5.7-coupe",
+      "line": {"lenScale": 1.06, "mufflerScale": [1.1, 1.05]},
+      "transmission": {"type": "driver", "style": "normal", "upTime": 0.58},
+      "set": {"finalDrive": 3.55}
+    },
+
+    "blade": {
+      "engine": "real-v8-4.6-smallblock",
+      "line": {"lenScale": 0.95, "tips": {"n": 2, "d": 60}},
+      "transmission": {"type": "converter", "style": "normal", "upTime": 0.45, "slip": 0.05},
+      "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 3.23},
+      "parts": {"exh_lr_bl1": "loco-low-1", "exh_lr_bl2": "loco-low-2"}
+    },
+
+    "clover": {
+      "engine": "real-v8-5.7-rocket",
+      "line": {"lenScale": 0.98, "mufflerScale": [0.85, 0.9]},
+      "transmission": {"type": "driver", "style": "normal", "upTime": 0.62}
+    },
+
+    "savanna": {
+      "engine": "real-v8-5.4",
+      "line": {"lenScale": 1.05, "soundTone": {"lope": 0.5}},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.55, "slip": 0.06},
+      "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 3.08},
+      "parts": {"exh_lr_sv1": "loco-low-1", "exh_lr_sv2": "loco-low-2"}
+    },
+
+    "tampa": {
+      "engine": "real-v8-5.6",
+      "line": {"lenScale": 0.95, "mufflerScale": [0.7, 0.8], "tips": {"n": 1}},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.65, "slip": 0.07},
+      "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 3.08}
+    },
+
+    "hustler": {
+      "engine": "real-v8-3.6-flathead-rod",
+      "line": {"lenScale": 0.6, "mufflerScale": [0.6, 0.6], "tips": {"n": 2, "len": 0.1, "d": 50}},
+      "transmission": {"type": "driver", "style": "calm", "upTime": 0.7},
+      "set": {"gears": [-2.6, 0, 2.5, 1.5, 1.0], "finalDrive": 3.73}
+    },
+
+    "slamvan": {
+      "engine": "real-v8-5.7-custom",
+      "line": {"lenScale": 1.15},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.55, "slip": 0.06},
+      "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 3.42},
+      "parts": {"exh_lr_slv1": "loco-low-1", "exh_lr_slv2": "loco-low-2"}
+    },
+
+    "hotknife": {
+      "engine": "v8-hotrod-blown",
+      "exhaustAt": [0, 0.33, 0.42],
+      "line": {"lenScale": 1.0, "gainScale": 0.836},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.4}
+    },
+
+    "bloodra": {
+      "engine": "real-v8-7.0-stock",
+      "exhaust": "v8-muscle-dual",
+      "line": {"lenScale": 0.85, "mufflerScale": [0.6, 0.6]},
+      "transmission": {"type": "driver", "style": "normal", "upTime": 0.55}
+    },
+
+    "monster": {
+      "engine": "v8-monster",
+      "line": {"lenScale": 1.0},
+      "transmission": {"type": "converter", "style": "sporty", "upTime": 0.45, "slip": 0.08, "stall": 3600},
+      "set": {"wheelRadius": 0.8, "gears": [-1.8, 0, 1.82, 1.0], "engineInertia": 0.3}
+    },
+
+    "monstera": {
+      "engine": "v8-monster",
+      "line": {"lenScale": 1.08, "tipScale": 1.1, "soundTone": {"roar": 0.95}},
+      "transmission": {"type": "converter", "style": "sporty", "upTime": 0.48, "slip": 0.08, "stall": 3500},
+      "set": {"wheelRadius": 0.8, "gears": [-1.8, 0, 1.82, 1.0], "engineInertia": 0.3}
+    },
+
+    "monsterb": {
+      "engine": "v8-monster",
+      "line": {"lenScale": 0.92, "soundTone": {}, "gainScale": 1.05},
+      "transmission": {"type": "converter", "style": "sporty", "upTime": 0.42, "slip": 0.08, "stall": 3700},
+      "set": {"wheelRadius": 0.8, "gears": [-1.8, 0, 1.82, 1.0], "engineInertia": 0.3}
+    },
+
+    "buffalo": {
+      "engine": "real-v8-5.7-tpi",
+      "line": {"lenScale": 1.0},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.38}
+    },
+
+    "phoenix": {
+      "engine": "real-v8-6.6-pony",
+      "exhaust": "v8-muscle-dual",
+      "line": {"lenScale": 1.05, "soundTone": {"lope": 0.4}},
+      "transmission": {"type": "driver", "style": "normal", "upTime": 0.5}
+    },
+
+    "feltzer": {
+      "engine": "real-v8-3.8-roadster",
+      "line": {"lenScale": 1.15, "mufflerScale": [1.2, 1.15]},
+      "transmission": {"type": "converter", "style": "normal", "lockup": 4, "upTime": 0.4, "downTime": 0.3,
+                       "slip": 0.03}
+    },
+
+    "hotring": {
+      "engine": "v8-race",
+      "line": {"lenScale": 1.0, "gainScale": 0.904, "soundTone": {"idleGain": 16.0}},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.3}
+    },
+
+    "hotrina": {
+      "engine": "v8-race",
+      "line": {"lenScale": 1.08, "soundTone": {"idleGain": 16.0}, "gainScale": 0.909},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.32}
+    },
+
+    "hotrinb": {
+      "engine": "v8-race",
+      "line": {"lenScale": 0.93, "pipeScale": 1.05, "gainScale": 0.842, "soundTone": {"idleGain": 16.0}},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.29},
+      "set": {"redlineRpm": 8800, "limiterRpm": 9000}
+    },
+
+    "fbiranch": {
+      "engine": "v8-truck",
+      "line": {"lenScale": 0.96, "pipeScale": 1.05, "gainScale": 1.623, "soundTone": {"idleGain": 16.0}},
+      "transmission": {"type": "converter", "style": "sporty", "lockup": 4, "upTime": 0.38, "slip": 0.03}
+    },
+
+    "huntley": {
+      "engine": "real-v8-3.9-offroad",
+      "line": {"lenScale": 1.1, "mufflerScale": [1.1, 1.05], "tips": {"n": 2, "d": 60}},
+      "transmission": {"type": "converter", "style": "calm", "lockup": 4, "upTime": 0.45, "slip": 0.04}
+    },
+
+    "patriot": {
+      "engine": "v8-truck",
+      "line": {"lenScale": 0.9, "pipeScale": 1.1, "soundTone": {"roar": 0.62, "idleGain": 16.0}, "gainScale": 0.845},
+      "transmission": {"type": "converter", "style": "normal", "lockup": 4, "upTime": 0.55, "slip": 0.05},
+      "set": {"engineInertia": 0.35}
+    },
+
+    "rancher": {
+      "engine": "v8-truck",
+      "line": {"lenScale": 1.0, "gainScale": 1.426, "soundTone": {"idleGain": 16.0}},
+      "transmission": {"type": "converter", "style": "normal", "lockup": 4, "upTime": 0.5, "slip": 0.05}
+    },
+
+    "rnchlure": {
+      "engine": "v8-truck",
+      "line": {"lenScale": 1.04, "mufflerScale": [0.95, 1.0], "soundTone": {"idleGain": 16.0}},
+      "transmission": {"type": "converter", "style": "normal", "lockup": 4, "upTime": 0.52, "slip": 0.05}
+    },
+
+    "sandking": {
+      "engine": "real-v6-3.0-raid",
+      "line": {"lenScale": 0.8, "mufflerScale": [0.7, 0.8], "tips": {"n": 2}},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.45}
+    },
+
+    "yosemite": {
+      "engine": "real-v8-7.4-truck",
+      "line": {"lenScale": 1.08},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.6, "slip": 0.06},
+      "set": {"gears": [-2.4, 0, 2.71, 1.55, 1.0]}
+    },
+
+    "burrito": {
+      "engine": "real-v8-5.2",
+      "line": {"lenScale": 1.25, "mufflerScale": [1.15, 1.1]},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.62, "slip": 0.06},
+      "set": {"gears": [-2.4, 0, 2.71, 1.55, 1.0]}
+    },
+
+    "turismo": {
+      "engine": "real-v8-2.9-twin-turbo",
+      "line": {"lenScale": 1.0},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.34}
+    },
+
+    "supergt": {
+      "engine": "real-v8-4.0-twin-turbo",
+      "line": {"lenScale": 1.15, "mufflerScale": [1.2, 1.1], "soundTone": {"bright": 1.05}},
+      "transmission": {"type": "converter", "style": "sporty", "lockup": 4, "upTime": 0.3, "downTime": 0.24,
+                       "slip": 0.02},
+      "set": {"gears": [-2.4, 0, 3.1, 1.81, 1.21, 0.86], "finalDrive": 3.69}
+    },
+
+    "bullet": {
+      "engine": "real-v8-5.4-supercharged",
+      "line": {"lenScale": 1.0},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.32}
+    },
+
+    "banshee": {
+      "engine": "v10-sport",
+      "line": {"lenScale": 1.0, "gainScale": 0.882, "soundTone": {"idleGain": 16.0}},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.36}
+    },
+
+    "cheetah": {
+      "engine": "real-f12-4.9",
+      "line": {"lenScale": 1.1, "soundTone": {"bright": 1.1}},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.38}
+    },
+
+    "infernus": {
+      "engine": "real-v6-3.0-vtec",
+      "line": {"lenScale": 0.95},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.33}
+    },
+
+    "stafford": {
+      "engine": "real-v8-6.75-luxury",
+      "line": {"lenScale": 1.0},
+      "transmission": {"type": "converter", "style": "calm", "lockup": 4, "upTime": 0.5, "downTime": 0.36,
+                       "slip": 0.04}
+    },
+
+    "windsor": {
+      "engine": "real-i6-4.2-dohc",
+      "line": {"lenScale": 0.9, "mufflerScale": [0.85, 0.9]},
+      "transmission": {"type": "converter", "style": "normal", "lockup": 4, "upTime": 0.4, "downTime": 0.3,
+                       "slip": 0.03}
+    },
+
+    "comet": {
+      "engine": "real-f6-3.0-aircooled",
+      "line": {"lenScale": 1.0},
+      "transmission": {"type": "dual", "style": "sporty", "upTime": 0.16}
+    },
+
+    "bfinject": {
+      "engine": "flat4-aircooled",
+      "exhaust": "buggy-open",
+      "line": {"lenScale": 1.0, "gainScale": 0.832, "soundTone": {"idleGain": 16.0}},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.45},
+      "set": {"idleRpm": 950, "redlineRpm": 5200, "limiterRpm": 5400}
+    },
+
+    "bandito": {
+      "engine": "flat4-aircooled",
+      "exhaust": "buggy-open",
+      "line": {"lenScale": 0.8, "tipScale": 1.15, "soundTone": {"idleGain": 16.0}, "gainScale": 0.868},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.42},
+      "set": {"redlineRpm": 5400, "limiterRpm": 5600}
+    },
+
+    "camper": {
+      "engine": "flat4-aircooled",
+      "line": {"lenScale": 1.1, "gainScale": 1.456, "soundTone": {"idleGain": 12.7}},
+      "transmission": {"type": "driver", "style": "calm", "upTime": 0.8, "downTime": 0.7},
+      "set": {"gears": [-3.8, 0, 3.8, 2.06, 1.26, 0.88], "engineInertia": 0.14}
+    },
+
+    "mesa": {
+      "engine": "real-d-i4-2.4",
+      "line": {"lenScale": 0.85, "tips": {"len": 0.1}, "soundTone": {"bright": 1.0, "idleGain": 0.0},
+               "gainScale": 1.755},
+      "transmission": {"type": "driver", "style": "calm", "upTime": 0.75},
+      "set": {"finalDrive": 4.3}
+    },
+
+    "bobcat": {
+      "engine": "real-d-i4-2.4-pickup",
+      "line": {"lenScale": 1.05, "soundTone": {"idleGain": 0.1}, "gainScale": 1.14},
+      "transmission": {"type": "driver", "style": "calm", "upTime": 0.8},
+      "set": {"finalDrive": 3.9}
+    },
+
+    "sadler": {
+      "engine": "real-d-i6-3.2",
+      "line": {"lenScale": 1.1, "soundTone": {"idleGain": 0.0}, "gainScale": 1.821},
+      "transmission": {"type": "driver", "style": "calm", "upTime": 0.78},
+      "set": {"finalDrive": 4.1}
+    },
+
+    "sadlshit": {
+      "engine": "real-d-i6-3.2",
+      "line": {"lenScale": 1.1, "mufflerScale": [0.6, 0.7], "soundTone": {"idleGain": 0.0}, "gainScale": 1.42},
+      "transmission": {"type": "driver", "style": "calm", "upTime": 0.95, "downTime": 0.8, "upLight": 0.38},
+      "set": {"finalDrive": 4.1}
+    },
+
+    "picador": {
+      "engine": "real-d-v8-5.7",
+      "line": {"lenScale": 1.0, "tips": {"n": 1, "d": 57}, "soundTone": {"idleGain": 0.0}, "gainScale": 1.777},
+      "transmission": {"type": "driver", "style": "calm", "upTime": 0.72},
+      "set": {"finalDrive": 3.73}
+    },
+
+    "walton": {
+      "engine": "real-d-i4-3.9",
+      "line": {"lenScale": 0.95, "mufflerScale": [0.8, 0.85], "soundTone": {"idleGain": 0.5}, "gainScale": 1.953},
+      "transmission": {"type": "driver", "style": "calm", "upTime": 1.0, "downTime": 0.85, "upLight": 0.4},
+      "set": {"gears": [-4.6, 0, 6.3, 3.1, 1.7, 1.0], "finalDrive": 4.1}
+    },
+
+    "landstal": {
+      "engine": "real-d-i4-2.1-turbo",
+      "line": {"lenScale": 1.0, "soundTone": {"idleGain": 4.7}, "gainScale": 1.488},
+      "transmission": {"type": "converter", "style": "normal", "lockup": 4, "upTime": 0.5, "slip": 0.05}
+    },
+
+    "copcarru": {
+      "engine": "real-d-v8-6.2",
+      "line": {"lenScale": 0.92, "soundTone": {"idleGain": 0.0}, "gainScale": 0.958},
+      "transmission": {"type": "converter", "style": "sporty", "lockup": 4, "upTime": 0.4, "slip": 0.03}
+    },
+
+    "ambulan": {
+      "engine": "real-d-v8-7.3",
+      "line": {"lenScale": 1.3, "mufflerScale": [1.1, 1.05], "soundTone": {"idleGain": 0.8}, "gainScale": 0.757},
+      "transmission": {"type": "converter", "style": "normal", "lockup": 4, "upTime": 0.55, "slip": 0.05}
+    },
+
+    "pony": {
+      "engine": "real-d-v8-7.3",
+      "line": {"lenScale": 1.0, "soundTone": {"idleGain": 0.0}, "gainScale": 0.692},
+      "transmission": {"type": "driver", "style": "calm", "upTime": 0.85},
+      "set": {"finalDrive": 4.3}
+    },
+
+    "mule": {
+      "engine": "real-d-i4-3.6",
+      "line": {"lenScale": 1.2, "mufflerScale": [1.2, 1.1], "soundTone": {"idleGain": 0.3}, "gainScale": 1.127},
+      "transmission": {"type": "driver", "style": "truck", "upTime": 1.0},
+      "set": {"finalDrive": 5.1, "wheelRadius": 0.4}
+    },
+
+    "boxville": {
+      "engine": "real-d-v8-6.2",
+      "line": {"lenScale": 1.3, "soundTone": {"idleGain": 0.0}, "gainScale": 0.49},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.7, "slip": 0.06},
+      "set": {"gears": [-2.9, 0, 2.84, 1.6, 1.0, 0.72], "finalDrive": 5.3, "wheelRadius": 0.4}
+    },
+
+    "boxburg": {
+      "engine": "real-d-v8-6.2",
+      "line": {"lenScale": 1.28, "mufflerScale": [0.9, 0.95], "soundTone": {"idleGain": 2.1}, "gainScale": 0.643},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.68, "slip": 0.06},
+      "set": {"gears": [-2.9, 0, 2.84, 1.6, 1.0, 0.72], "finalDrive": 5.3, "wheelRadius": 0.4}
+    },
+
+    "journey": {
+      "engine": "real-d-v8-6.2",
+      "line": {"lenScale": 1.45, "mufflerScale": [1.2, 1.1], "soundTone": {"idleGain": 1.1}, "gainScale": 0.698},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.75, "slip": 0.07},
+      "set": {"gears": [-2.9, 0, 2.84, 1.6, 1.0, 0.72], "finalDrive": 4.9, "wheelRadius": 0.4}
+    },
+
+    "newsvan": {
+      "engine": "real-d-v8-7.3",
+      "line": {"lenScale": 0.95, "soundTone": {"idleGain": 0.0}, "gainScale": 0.697},
+      "transmission": {"type": "converter", "style": "normal", "lockup": 4, "upTime": 0.55, "slip": 0.05},
+      "set": {"gears": [-2.9, 0, 2.84, 1.6, 1.0, 0.72], "finalDrive": 4.1}
+    },
+
+    "topfun": {
+      "engine": "real-d-v8-7.3",
+      "line": {"lenScale": 1.05, "mufflerScale": [0.9, 0.95], "soundTone": {"idleGain": 0.0}, "gainScale": 0.704},
+      "transmission": {"type": "driver", "style": "calm", "upTime": 0.85},
+      "set": {"finalDrive": 4.4}
+    },
+
+    "towtruck": {
+      "engine": "real-d-v8-6.2",
+      "line": {"lenScale": 1.15, "tips": {"len": 0.6}, "soundTone": {"idleGain": 0.0}, "gainScale": 0.575},
+      "transmission": {"type": "driver", "style": "truck", "upTime": 0.95},
+      "set": {"finalDrive": 4.9}
+    },
+
+    "utility": {
+      "engine": "real-d-v8-6.5-turbo",
+      "line": {"lenScale": 1.1, "soundTone": {"idleGain": 3.4}, "gainScale": 0.471},
+      "transmission": {"type": "converter", "style": "calm", "lockup": 4, "upTime": 0.62, "slip": 0.05},
+      "set": {"gears": [-2.9, 0, 2.84, 1.6, 1.0, 0.72], "finalDrive": 4.6}
+    },
+
+    "moonbeam": {
+      "engine": "real-d-v6-4.3",
+      "line": {"lenScale": 1.2, "mufflerScale": [1.1, 1.05], "soundTone": {"idleGain": 2.9}, "gainScale": 0.861},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.72, "slip": 0.07},
+      "set": {"gears": [-2.4, 0, 2.71, 1.55, 1.0], "finalDrive": 3.7}
+    },
+
+    "mrwhoop": {
+      "engine": "real-d-i4-2.5-di",
+      "line": {"lenScale": 1.05, "mufflerScale": [0.85, 0.9], "soundTone": {"idleGain": 0.0}, "gainScale": 1.4},
+      "transmission": {"type": "driver", "style": "calm", "upTime": 0.9},
+      "set": {"finalDrive": 4.6}
+    },
+
+    "hotdog": {
+      "engine": "real-d-v8-7.3",
+      "line": {"lenScale": 1.35, "mufflerScale": [0.85, 0.9], "soundTone": {"idleGain": 0.8}, "gainScale": 0.697},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.75, "slip": 0.07},
+      "set": {"gears": [-2.9, 0, 2.84, 1.6, 1.0, 0.72], "finalDrive": 5.3, "wheelRadius": 0.4}
+    },
+
+    "linerun": {
+      "engine": "real-d-i6-14-turbo",
+      "line": {"lenScale": 1.0, "soundTone": {"idleGain": 0.0}, "gainScale": 1.246},
+      "transmission": {"type": "driver", "style": "truck", "upTime": 1.1, "downTime": 0.95},
+      "set": {"finalDrive": 3.9}
+    },
+
+    "rdtrain": {
+      "engine": "real-d-i6-14-turbo",
+      "line": {"lenScale": 1.1, "tips": {"n": 2}, "soundTone": {"idleGain": 0.0}, "gainScale": 1.737},
+      "transmission": {"type": "driver", "style": "truck", "upTime": 1.2, "downTime": 1.0},
+      "set": {"finalDrive": 3.7}
+    },
+
+    "petro": {
+      "engine": "real-d-i6-11-turbo",
+      "line": {"lenScale": 0.95, "mufflerScale": [1.1, 1.05], "soundTone": {"idleGain": 0.0}, "gainScale": 1.611},
+      "transmission": {"type": "driver", "style": "truck", "upTime": 1.1, "downTime": 0.95},
+      "set": {"finalDrive": 4.1}
+    },
+
+    "packer": {
+      "engine": "real-d-i6-14.6-turbo",
+      "line": {"lenScale": 1.05, "soundTone": {"bright": 0.75, "idleGain": 1.1}, "gainScale": 0.996},
+      "transmission": {"type": "driver", "style": "truck", "upTime": 1.15, "downTime": 1.0},
+      "set": {"finalDrive": 4.3}
+    },
+
+    "flatbed": {
+      "engine": "real-d-i6-14-turbo",
+      "line": {"lenScale": 0.9, "mufflerScale": [0.85, 0.9], "soundTone": {"idleGain": 0.0}, "gainScale": 2.085},
+      "transmission": {"type": "driver", "style": "truck", "upTime": 1.05, "downTime": 0.9},
+      "set": {"finalDrive": 4.3}
+    },
+
+    "cement": {
+      "engine": "real-d-i6-7.6-turbo",
+      "exhaust": "bus-under",
+      "line": {"lenScale": 1.0, "soundTone": {"idleGain": 1.3}, "gainScale": 1.717},
+      "transmission": {"type": "driver", "style": "truck", "upTime": 1.2, "downTime": 1.05},
+      "set": {"finalDrive": 5.3}
+    },
+
+    "trash": {
+      "engine": "real-d-v8-10.4",
+      "exhaust": "bus-under",
+      "line": {"lenScale": 0.9, "mufflerScale": [0.9, 0.95], "soundTone": {"idleGain": 0.6}, "gainScale": 1.203},
+      "transmission": {"type": "converter", "style": "truck", "lockup": 5, "upTime": 0.85, "downTime": 0.7,
+                       "slip": 0.06},
+      "set": {"gears": [-4.8, 0, 3.5, 1.9, 1.4, 1.0, 0.75], "finalDrive": 6.2}
+    },
+
+    "dft30": {
+      "engine": "real-d-i6-7.5",
+      "exhaust": "bus-under",
+      "line": {"lenScale": 1.1, "soundTone": {"idleGain": 0.0}, "gainScale": 3.067},
+      "transmission": {"type": "driver", "style": "truck", "upTime": 1.1, "downTime": 0.95},
+      "set": {"finalDrive": 4.9}
+    },
+
+    "firetruk": {
+      "engine": "real-d-2t-v8-12",
+      "exhaust": "bus-under",
+      "line": {"lenScale": 1.15, "soundTone": {"idleGain": 1.7}, "gainScale": 0.5},
+      "transmission": {"type": "converter", "style": "truck", "lockup": 5, "upTime": 0.65, "downTime": 0.55,
+                       "slip": 0.04},
+      "set": {"gears": [-4.8, 0, 3.5, 1.9, 1.4, 1.0, 0.75], "finalDrive": 4.9}
+    },
+
+    "firela": {
+      "engine": "real-d-2t-v8-12",
+      "exhaust": "bus-under",
+      "line": {"lenScale": 1.05, "soundTone": {"idleGain": 3.7}, "gainScale": 0.452},
+      "transmission": {"type": "converter", "style": "truck", "lockup": 5, "upTime": 0.68, "downTime": 0.55,
+                       "slip": 0.04},
+      "set": {"gears": [-4.8, 0, 3.5, 1.9, 1.4, 1.0, 0.75], "finalDrive": 4.9}
+    },
+
+    "barracks": {
+      "engine": "real-d-i6-14",
+      "line": {"lenScale": 0.8, "mufflerScale": [0.8, 0.85], "soundTone": {"idleGain": 0.0}, "gainScale": 2.551},
+      "transmission": {"type": "driver", "style": "truck", "upTime": 1.25, "downTime": 1.1},
+      "set": {"gears": [-7.0, 0, 7.0, 4.3, 2.7, 1.7, 1.0, 0.8], "finalDrive": 5.6}
+    },
+
+    "enforcer": {
+      "engine": "real-d-v8-10.4",
+      "exhaust": "bus-under",
+      "line": {"lenScale": 0.85, "soundTone": {"idleGain": 0.0}, "gainScale": 1.633},
+      "transmission": {"type": "converter", "style": "normal", "lockup": 5, "upTime": 0.55, "downTime": 0.45,
+                       "slip": 0.04},
+      "set": {"gears": [-4.8, 0, 3.5, 1.9, 1.4, 1.0, 0.75], "finalDrive": 4.6}
+    },
+
+    "securica": {
+      "engine": "real-d-i6-5.9-turbo",
+      "exhaust": "bus-under",
+      "line": {"lenScale": 0.9, "mufflerScale": [1.1, 1.05], "soundTone": {"idleGain": 1.1}, "gainScale": 1.846},
+      "transmission": {"type": "converter", "style": "normal", "lockup": 5, "upTime": 0.6, "downTime": 0.48,
+                       "slip": 0.04},
+      "set": {"gears": [-4.8, 0, 3.5, 1.9, 1.4, 1.0, 0.75], "finalDrive": 5.1}
+    },
+
+    "swatvan": {
+      "engine": "real-d-v8-8.3",
+      "exhaust": "bus-under",
+      "line": {"lenScale": 0.85, "soundTone": {"idleGain": 2.7}, "gainScale": 1.362},
+      "transmission": {"type": "converter", "style": "normal", "lockup": 5, "upTime": 0.6, "downTime": 0.48,
+                       "slip": 0.04},
+      "set": {"gears": [-4.8, 0, 3.5, 1.9, 1.4, 1.0, 0.75], "finalDrive": 5.6}
+    },
+
+    "fbitruck": {
+      "engine": "real-d-i6-5.9-turbo",
+      "exhaust": "bus-under",
+      "line": {"lenScale": 0.8, "soundTone": {"bright": 0.8, "idleGain": 4.0}, "gainScale": 1.32},
+      "transmission": {"type": "converter", "style": "normal", "lockup": 5, "upTime": 0.48, "downTime": 0.38,
+                       "slip": 0.03},
+      "set": {"gears": [-4.8, 0, 3.5, 1.9, 1.4, 1.0, 0.75], "finalDrive": 4.6}
+    },
+
+    "dumper": {
+      "engine": "real-d-v12-27",
+      "line": {"lenScale": 1.3, "mufflerScale": [1.3, 1.2], "soundTone": {"idleGain": 0.0}, "gainScale": 1.309},
+      "transmission": {"type": "driver", "style": "truck", "upTime": 1.4, "downTime": 1.2},
+      "set": {"finalDrive": 6.5, "wheelRadius": 0.8}
+    },
+
+    "benson": {
+      "engine": "real-d-v8-10.4",
+      "exhaust": "bus-under",
+      "line": {"lenScale": 0.85, "soundTone": {"idleGain": 0.0}, "gainScale": 1.19},
+      "transmission": {"type": "driver", "style": "truck", "upTime": 0.95, "downTime": 0.85},
+      "set": {"finalDrive": 5.3}
+    },
+
+    "yankee": {
+      "engine": "real-d-i6-7.6-turbo",
+      "exhaust": "bus-under",
+      "line": {"lenScale": 0.95, "soundTone": {"idleGain": 0.0}, "gainScale": 2.408},
+      "transmission": {"type": "driver", "style": "truck", "upTime": 1.05, "downTime": 0.9},
+      "set": {"finalDrive": 5.1}
+    },
+
+    "duneride": {
+      "engine": "real-v8-8.8-rally",
+      "line": {"lenScale": 0.85, "mufflerScale": [0.7, 0.8]},
+      "transmission": {"type": "driver", "style": "truck", "upTime": 1.15, "downTime": 1.0},
+      "set": {"finalDrive": 5.6}
+    },
+
+    "bus": {
+      "engine": "real-d-2t-v8-9.3",
+      "exhaust": "bus-under",
+      "line": {"lenScale": 1.3, "mufflerScale": [1.15, 1.1], "soundTone": {"bright": 0.65, "idleGain": 2.1},
+               "gainScale": 0.431},
+      "transmission": {"type": "converter", "style": "truck", "lockup": 5, "upTime": 0.8, "downTime": 0.65,
+                       "slip": 0.06},
+      "set": {"gears": [-4.8, 0, 3.5, 1.9, 1.4, 1.0, 0.75], "finalDrive": 5.6}
+    },
+
+    "coach": {
+      "engine": "real-d-2t-v6-9.0",
+      "exhaust": "bus-under",
+      "line": {"lenScale": 1.5, "mufflerScale": [1.2, 1.1], "soundTone": {"bright": 0.66, "idleGain": 0.0},
+               "gainScale": 0.411},
+      "transmission": {"type": "driver", "style": "truck", "upTime": 0.95, "downTime": 0.85},
+      "set": {"finalDrive": 3.7}
+    },
+
+    "tractor": {
+      "engine": "real-d-i4-4.2-tractor",
+      "line": {"lenScale": 1.0, "soundTone": {"idleGain": 3.7}, "gainScale": 1.08},
+      "transmission": {"type": "driver", "style": "truck", "upTime": 1.1, "downTime": 1.0},
+      "set": {"gears": [-5.0, 0, 5.2, 3.2, 1.9, 1.0]}
+    },
+
+    "dozer": {
+      "engine": "real-d-i6-14.6-turbo",
+      "line": {"lenScale": 1.15, "soundTone": {"idleGain": 2.0}, "gainScale": 1.051},
+      "transmission": {"type": "converter", "style": "truck", "upTime": 0.9, "slip": 0.1}
+    },
+
+    "combine": {
+      "engine": "real-d-i6-7.6-turbo",
+      "line": {"lenScale": 1.3, "mufflerScale": [1.3, 1.2], "soundTone": {"idleGain": 0.0}, "gainScale": 0.896},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.8, "slip": 0.1}
+    },
+
+    "rhino": {
+      "engine": "v12-diesel-tank",
+      "line": {"lenScale": 1.0},
+      "transmission": {"type": "converter", "style": "truck", "upTime": 0.9, "slip": 0.08}
+    },
+
+    "kart": {
+      "engine": "real-b-2t-100",
+      "line": {"lenScale": 0.8, "soundTone": {"idleGain": 3.5}, "gainScale": 0.644},
+      "transmission": {"type": "converter", "style": "sporty", "slip": 0.1, "stall": 3800},
+      "set": {"gears": [-3.0, 0, 1.0]}
+    },
+
+    "mower": {
+      "engine": "real-s-i3-0.7",
+      "line": {"lenScale": 1.0},
+      "transmission": {"type": "converter", "style": "calm", "slip": 0.12, "stall": 2600},
+      "set": {"gears": [-3.0, 0, 1.0]}
+    },
+
+    "sweeper": {
+      "engine": "real-s-i4-1.3",
+      "line": {"lenScale": 1.2, "mufflerScale": [1.2, 1.1]},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.7, "slip": 0.08},
+      "set": {"gears": [-3.0, 0, 3.0, 1.6, 1.0]}
+    },
+
+    "tug": {
+      "engine": "real-s-i4-2.3",
+      "line": {"lenScale": 1.1},
+      "transmission": {"type": "converter", "style": "calm", "upTime": 0.7, "slip": 0.08},
+      "set": {"gears": [-3.0, 0, 3.0, 1.6, 1.0, 0.8]}
+    },
+
+    "pcj600": {
+      "engine": "i4-bike",
+      "line": {"lenScale": 1.0, "gainScale": 0.819, "soundTone": {"idleGain": 16.0}},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.14, "downTime": 0.16}
+    },
+
+    "fcr900": {
+      "engine": "real-b-i4-900",
+      "line": {"lenScale": 1.1},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.15, "downTime": 0.17}
+    },
+
+    "bf400": {
+      "engine": "i4-bike-400",
+      "line": {"lenScale": 0.85, "mufflerScale": [0.85, 0.9], "soundTone": {"bright": 1.3, "idleGain": 15.1},
+               "gainScale": 0.806},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.13, "downTime": 0.15}
+    },
+
+    "copbike": {
+      "engine": "real-b-i4-1000-air",
+      "line": {"lenScale": 1.2, "mufflerScale": [1.15, 1.1]},
+      "transmission": {"type": "driver", "style": "normal", "upTime": 0.2, "downTime": 0.2}
+    },
+
+    "nrg500": {
+      "engine": "2t-race-bike",
+      "line": {"lenScale": 1.0, "gainScale": 0.722, "soundTone": {"idleGain": 2.2}},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.12, "downTime": 0.14}
+    },
+
+    "freeway": {
+      "engine": "real-b-v2-1200",
+      "line": {"lenScale": 1.0},
+      "transmission": {"type": "driver", "style": "normal", "upTime": 0.45, "downTime": 0.4},
+      "set": {"gears": [-3.0, 0, 3.2, 2.2, 1.6, 1.25]}
+    },
+
+    "wayfarer": {
+      "engine": "real-b-v2-1340",
+      "line": {"lenScale": 1.25, "mufflerScale": [1.2, 1.1]},
+      "transmission": {"type": "driver", "style": "calm", "upTime": 0.5, "downTime": 0.42},
+      "set": {"gears": [-3.0, 0, 3.1, 2.1, 1.5, 1.15]}
+    },
+
+    "faggio": {
+      "engine": "single-2t-scooter",
+      "line": {"lenScale": 1.0, "gainScale": 1.45, "soundTone": {"idleGain": 2.7}},
+      "transmission": {"type": "converter", "style": "calm", "stall": 6000, "slip": 0.12},
+      "set": {"gears": [-3.0, 0, 1.0]}
+    },
+
+    "pizzaboy": {
+      "engine": "single-2t-scooter",
+      "line": {"lenScale": 1.1, "mufflerScale": [1.1, 1.1], "gainScale": 1.5, "soundTone": {"idleGain": 3.0}},
+      "transmission": {"type": "converter", "style": "calm", "stall": 5800, "slip": 0.14},
+      "set": {"gears": [-3.0, 0, 1.0], "engineInertia": 0.012}
+    },
+
+    "sanchez": {
+      "engine": "real-b-2t-250",
+      "line": {"lenScale": 1.0, "soundTone": {"idleGain": 6.0}, "gainScale": 0.656},
+      "transmission": {"type": "driver", "style": "sporty", "upTime": 0.15, "downTime": 0.16}
+    },
+
+    "quad": {
+      "engine": "real-b-4t-125",
+      "line": {"lenScale": 1.15, "mufflerScale": [1.2, 1.15]},
+      "transmission": {"type": "driver", "style": "normal", "upTime": 0.3, "downTime": 0.3},
+      "set": {"gears": [-3.0, 0, 2.6, 1.8, 1.35, 1.05], "wheelRadius": 0.28}
+    },
+
+    "baggage": {
+      "engine": "none",
+      "note": "electric: keeps the game's sound"
+    },
+
+    "caddy": {
+      "engine": "none",
+      "note": "electric: keeps the game's sound"
+    },
+
+    "forklift": {
+      "engine": "none",
+      "note": "electric: keeps the game's sound"
+    },
+
+    "rcbandit": {
+      "engine": "none",
+      "note": "RC toy: keeps the game's sound"
+    },
+
+    "rctiger": {
+      "engine": "none",
+      "note": "RC toy: keeps the game's sound"
+    },
+
+    "rccam": {
+      "engine": "none",
+      "note": "RC toy: keeps the game's sound"
+    }
+  }
+}
