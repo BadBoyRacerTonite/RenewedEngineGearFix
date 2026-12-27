@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+### What's new for players
+
+- **Cockpit view: no more distortion.** At full throttle the engine was cut flat, and played louder than from outside. It is now
+  clean, and about as loud as from the chase camera.
+- **Cockpit view: muffled pops.** The pops and bangs now sound as if heard from inside the car, like the engine.
+- **Idles that differ.** A modern engine idles evenly, with the beat of its own cylinders. An old V8 or a race cam lopes. Before, most
+  sporty engines missed at random at idle, all in the same way.
+
+### Technical changes
+
+- The in-car mix leaves the synth without its ceiling at 1: the mixer's limiter does that work. `kCabin` sets its level.
+- The in-car pops go through the cabin's low-pass (two poles near 1.3 kHz). Before, one pole near 7 kHz.
+- Four-stroke petrol engines at idle:
+  - the intake cam of an injected engine with four valves or more is turned back until the valves hardly overlap (`PipeSpec::phaser`).
+    Without it 15 to 50 % of the burns of a V8, V10 or V12 with long cams failed;
+  - the control of the idle's air no longer swings: a big V12 went up and down by 6 dB every two seconds;
+  - the revs hunt, and the burns vary, with the overlap that is left (`rough_`);
+  - the intake's resonances and the block's follow the size of the engine. They were the same on every car;
+  - the valves are heard shutting, two a cylinder, each a little differently.
+
 ## 0.5.0
 
 You can now choose between two packs of engines: **Realistic** or **Vanilla**. Almost every car sounds different from 0.4.1.

@@ -23,7 +23,7 @@ double CurveDb(double x) {
   return x + ((1 / kRatio - 1) * d * d) / (2 * kKnee);
 }
 const double kMakeup = std::pow(1 / std::pow(10, CurveDb(0) / 20), 0.6);
-constexpr double kPopIn = 4.0, kPopEx = 3.5;
+constexpr double kPopIn = 2.1, kPopEx = 3.5;
 constexpr int kFdnLen[4] = {1693, 2251, 2903, 3491};
 constexpr int kEr = 1 << 13;  // the first reflections' line (170 ms at 48 kHz)
 // the tunnel: reverb send and decay (s), the first reflections' level, the cabin's share in the tunnel and what of

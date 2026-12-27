@@ -116,9 +116,14 @@ void PipeEngine::init(const PipeSpec& sp, double sr, uint32_t seed) {
   p_.assign(n, P0); V_.assign(n, Vc_); m_.assign(n, 0); fb_.assign(n, 0); mf_.assign(n, 0); th_.assign(n, 0); back_.assign(n, 0);
   bS_.assign(n, 0); bD_.assign(n, 50); bX_.assign(n, 0); Q_.assign(n, 0); pA_.assign(n, 0); heat_.assign(n, 1);
   burning_.assign(n, 0); lit_.assign(n, 1);
+  seat_.assign(2 * n, 1);
+  for (double& x : seat_) x = 1 + 0.6 * rnd();
+  valve_ = 0; tickDeg_ = 0;
   Vp_ = std::max(0.0015, Vd_ * 0.7);
   At_ = std::max(0.0018, Vd_ * 1.25) * (e.turbo ? 0.8 : 1);
   pm_ = pc_ = P0;
+  phase_ = e.phaser;
+  ierr_ = 0;
   exT_ = 700; Mex_ = Mth_ = 0; isum_ = 0; thr_ = 0; sumIn_ = 0;
   nc_ = 1 + *std::max_element(e.col.begin(), e.col.end());
   const int nl = e.lines;
@@ -140,7 +145,7 @@ void PipeEngine::init(const PipeSpec& sp, double sr, uint32_t seed) {
   }
   for (auto& t : run_) t.set(350, sr);
   body_[0].init(720 * e.mechTone, 6, sr); body_[1].init(1500 * e.mechTone, 7, sr); body_[2].init(2900 * e.mechTone, 6, sr);
-  inR_[0].init(150 * e.airbox, 2.2, sr); inR_[1].init(420 * e.airbox, 2.5, sr); inR_[2].init(1100 * e.airbox, 2, sr);
+  inR_[0].init(150 * e.airbox[0], 2.2, sr); inR_[1].init(420 * e.airbox[1], 2.5, sr); inR_[2].init(1100 * e.airbox[2], 2, sr);
   for (int i = 0; i < 2; i++) rl_[i] = tip_[i] = tm_[i] = 0;
   pI_ = z0_ = z1_ = tick_ = env_ = 0;
   hp_[0] = hp_[1] = hp_[2] = 0;
@@ -179,15 +184,17 @@ void PipeEngine::block() {
   const double fr = 0.62 + rpm * 9e-5 + rpm * rpm * 1.15e-8;  // its friction (bar)
   const bool near = g < 0.03 && rpm < e.idle * 1.5;
   // the idle's air: as much as this engine needs to turn over on its own (a wild cam needs more)
+  // (gently, and with a direct share: the plenum answers late, and in a hurry the air and the sound went up and down)
   if (near && tqMean_ != 0) {
-    const double err = clampd(fr - tqMean_ / (Vd_ * 1e5 / (4 * kPi)), -1, 1);
-    isum_ = clampd(isum_ + err * dt * 0.02, -0.0055, 0.03);
-  }
+    ierr_ += (clampd(fr - tqMean_ / (Vd_ * 1e5 / (4 * kPi)), -1, 1) - ierr_) * std::min(1.0, dt * 4);
+    isum_ = clampd(isum_ + ierr_ * dt * 0.004, -0.0055, 0.03);
+  } else ierr_ = 0;
   idleSpark_ = near ? -12 : 0;
-  const double idleA = clampd(0.0092 + isum_ + std::max(0.0, rpm - 1200) * 1.1e-6, 0.003, 0.06);
+  const double idleA = clampd(0.0092 + isum_ + 0.0012 * ierr_ + std::max(0.0, rpm - 1200) * 1.1e-6, 0.003, 0.06);
   const double want = idleA + (1 - idleA) * (g < 0.999 ? std::pow(g, 1.7) : 1);
   thr_ += (want - thr_) * std::min(1.0, dt * 45);
   phi_ = g > 0.8 ? 1.12 : 1;
+  phase_ += (e.phaser * clampd(1 - (rpm - 1.25 * e.idle) / 1000, 0, 1) * clampd(1 - g / 0.15, 0, 1) - phase_) * std::min(1.0, dt * 8);
   pc_ = P0 * ctl_.air * (1 + clampd(ctl_.boost, -0.4, 3));
   temps();
 }
@@ -223,12 +230,14 @@ double PipeEngine::cylinders_() {
     const double s0 = bS_[c], tt = th > 360 ? th - 720 : th, oo = o > 360 ? o - 720 : o;
     if (tt >= s0 && oo < s0 && tt - oo < 40 && !burning_[c]) {
       const double air = m * (1 - fb);
-      const bool ok = lit_[c] && mf_[c] > air * 0.045 && mf_[c] > 1e-9 && fb < 0.5 + 0.08 * rnd();
+      const bool ok = lit_[c] && mf_[c] > air * 0.045 && mf_[c] > 1e-9 && fb < 0.62 + 0.08 * rnd();
       if (ok) {
         burning_[c] = 1;
         bX_[c] = 0;
         const double q = std::min(mf_[c], air / 14.7);
         Q_[c] = q * kLHV * (e.turbo ? 0.84 : 0.95) * heat_[c] * (1 + 0.025 * rnd());
+        // much burnt gas left in the charge: the flame may not cross it whole
+        if (fb > 0.36) Q_[c] *= 1 - std::min(0.6, (fb - 0.36) * 2.4) * (0.5 + 0.5 * rnd());
         bD_[c] *= 1 + (0.05 + fb * 0.35) * rnd();
       }
       mf_[c] = 0;  // (unlit, it is the afterfire's: engine_synth.cpp)
@@ -270,7 +279,10 @@ double PipeEngine::cylinders_() {
     }
     pA_[c] = b + pr.Z * M;
     // intake valve
-    const double ai = I[i] + (I[i + 1] - I[i]) * f;
+    double ui = u - 2 * phase_;
+    if (ui < 0) ui += kDeg;
+    const int ii = int(ui);
+    const double ai = I[ii] + (I[ii + 1] - I[ii]) * (ui - ii);
     Tube& ru = run_[c];
     const double a = ru.oa;
     double Mi = 0;
@@ -405,11 +417,19 @@ void PipeEngine::sample(double& ex, double& in, double& mech) {
   const double dI = (sumIn_ - pI_) / k48_;
   pI_ = sumIn_;
   double inn = inR_[0].run(dI) * 5 + inR_[1].run(dI) * 6 + inR_[2].run(dI) * 4 + dI * 0.25;
-  inn *= (0.12 + 0.88 * std::min(1.0, thr_ * 1.3)) * (e.turbo ? 0.3 : 1) * e.intake;
+  // (at idle the shut throttle stands between the valves and the airbox: the exhaust is what is heard)
+  const double shut = 0.075 + 0.045 * clampd((ctl_.rpm - 1.1 * e.idle) / 1200, 0, 1);
+  inn *= (shut + (1 - shut) * std::min(1.0, thr_ * 1.3)) * (e.turbo ? 0.3 : 1) * e.intake;
   z1_ += (n1 - z1_) * kZ1_;
   inn += z1_ * std::fabs(Mth_) * 0.012 * e.breath;
   tickDeg_ += ctl_.dth;
-  if (tickDeg_ >= 90) { tickDeg_ -= 90; tick_ += 0.25 + ctl_.rpm * 4e-5; }
+  // two of them a cylinder, all along the cycle
+  if (const double gap = 360.0 / n_; tickDeg_ >= gap) {
+    tickDeg_ -= gap;
+    valve_ = (valve_ + 1) % (2 * n_);
+    const double slow = std::max(0.0, 1 - std::max(0.0, ctl_.rpm - e.idle) / 1500) * (1 - std::min(1.0, 3 * ctl_.gas));
+    tick_ += (0.25 + ctl_.rpm * 4e-5) * (1 + (2.4 * e.tick * seat_[size_t(valve_)] - 1) * slow);
+  }
   tick_ *= kTick_;
   const double mx = dpB_ * 1e-7 + tick_ * n1 * 0.004;
   const double me = body_[0].run(mx) * 7 + body_[1].run(mx) * 8 + body_[2].run(mx) * 7;

@@ -112,6 +112,11 @@ When a car goes away its synth goes back to a pool (16 kept) and the next car of
   - `EngineSynth::pipeSpec` describes each car in its terms: cams from their durations and lobe angle, runners, banks,
     one or two lines, the silencer from its type and size, a tuning line when one is fitted.
   - The revs, the fuel cuts, the afterfire, the turbo, the gears and the cabin stay the mod's own.
+  - At idle, an injected engine with four valves or more turns its intake cam back until the valves hardly overlap
+    (`phaser`), so it burns evenly. A carburettor, two valves or a race engine keeps its overlap: burnt gas stays in the
+    cylinder, some burns are weak or fail, and the revs hunt (`camRough`, 0 to 1).
+  - The airbox's three resonances follow the runners' length and the engine's size, the block's its bore, and each car
+    has its own shift. The shut throttle holds the intake back at idle.
   - The compressor plays every engine as loud, so each car's loudness is put back once, when it is built, up to what the
     output holds. The hiss of the jet is scaled to the engine's size: big engines drowned in it.
 - **Simulated cylinders** (`cylinders.cpp`, for the diesels, the rotary and the two-strokes). At every sample each
@@ -212,7 +217,8 @@ The synth gives separate outputs (exhaust, intake, mechanical, pops). `CarRender
 client does:
 
 - **Cockpit view** (camera mode 16, the player driving): cabin mix (`interior` = 1, more intake and mechanical
-  noise), a light low-pass, a -4 dB 10:1 compressor with make-up gain, pops on top that briefly duck the engine.
+  noise), a light low-pass, a -4 dB 10:1 compressor with make-up gain, pops on top that briefly duck the engine. The
+  engine and the pops both go through the cabin's low-pass, near 1.3 kHz. The mix is as loud as outside (`kCabin`).
 - **Outside views**: GTA-like placement, with no Doppler. Three sources (exhaust tip, intake, engine block) are taken
   from the car model (exhaust and engine dummies of the vehicle structure, else the collision box). The intake is at
   the front for a front engine; when the engine frame is behind the middle of the car (mid or rear engine: the Bullet,

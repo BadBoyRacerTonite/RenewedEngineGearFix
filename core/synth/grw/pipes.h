@@ -15,6 +15,7 @@ struct PipeSpec {
   double bore = 86, stroke = 86, cr = 10;  // mm
   double cam[2][4] = {{4, 44, 44, 8}, {4, 44, 44, 8}};  // intake opens before / shuts after, exhaust the same (degrees); [1]: high cam
   bool highCam = false;
+  double phaser = 0;         // degrees the intake cam is turned back at idle (variable valve timing)
   double ai = 0.26;          // the valves' opening, share of the piston's area
   double run[2] = {0.3, 45};  // intake runner (m, mm)
   double priD = 42, sec = 0.35, pipe = 63;  // runner's bore, collector (m), the line's bore (mm)
@@ -29,7 +30,8 @@ struct PipeSpec {
   double intake = 1;         // the intake's level
   double breath = 1;         // the rush of air through the throttle
   double jet = 1;            // the hiss of the gas, at the valves and at the tip
-  double airbox = 1;         // the intake's resonances: a small airbox's lie higher than a car's
+  double airbox[3] = {1, 1, 1};  // the intake's three resonances: a small airbox's lie higher than a big one's
+  double tick = 1;           // the valves shutting on their seats, heard at idle
   double mech = 1, mechTone = 1;  // the mechanical noise: its level (a bike's engine is bare), its pitch
 };
 
@@ -90,8 +92,9 @@ class PipeEngine {
   std::vector<char> burning_, lit_;
   std::vector<Tube> pri_, run_, sec_, mid_, cha_, chb_, tail_;
   double theta_ = 0, pm_ = 1e5, pc_ = 1e5, Vp_ = 2e-3, At_ = 2e-3, thr_ = 0, sumIn_ = 0, dpB_ = 0, exT_ = 700, Mex_ = 0, Mth_ = 0;
-  double isum_ = 0, phi_ = 1, idleSpark_ = 0, tqAcc_ = 0, tqMean_ = 0, tqLast_ = 0;
-  int tqN_ = 0;
+  double phase_ = 0, ierr_ = 0, isum_ = 0, phi_ = 1, idleSpark_ = 0, tqAcc_ = 0, tqMean_ = 0, tqLast_ = 0;
+  int tqN_ = 0, valve_ = 0;
+  std::vector<double> seat_;  // per valve pair: how loud it shuts (no two are set alike)
   double rl_[2] = {}, tip_[2] = {}, tm_[2] = {};
   Reson body_[3], inR_[3];
   double pI_ = 0, z0_ = 0, z1_ = 0, zV_ = 0, tick_ = 0, hp_[3] = {}, env_ = 0, tickDeg_ = 0;

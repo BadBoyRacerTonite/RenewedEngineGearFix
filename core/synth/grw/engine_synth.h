@@ -164,6 +164,7 @@ class EngineSynth {
   std::vector<float>* pipePeaks_ = nullptr;  // (calibration only)
   PipeCtl pipeCtl_;
   PipeSpec pipeSpec() const;
+  static double camRough(const PipeSpec& s, bool carb);
   void pipeCharge(int k, bool fires, double idleish, const AfCharge& left);
   void pipeStep(double cycleHz, bool ctl);
   void crankStep(double work);
@@ -273,7 +274,10 @@ class EngineSynth {
   int limKind = 1;
   double limOff = 0, limOver = 30, limHyst = 120, limHystNow = 120, limRise = 5000, limFall = 5000;
   bool limFire = true;
-  double visOpen = 0, wander = 0;
+  double visOpen = 0, wander = 0, hunt_ = 0;  // (hunt_: how far the idle strays from its revs, a share of them)
+  bool phaser_ = false;       // its intake cam is turned back at idle
+  double rough_ = 0;          // how lumpy its idle is, 0 (a mild cam, smooth) .. 1 (a race cam)
+  std::vector<double> weak_;  // per cylinder: its last burn hardly took
   double knock = 0;
   synth::SVF knockF, knockF2;
   double lopePh = 0, lopeF = 4.2, lopeV = 0;
@@ -361,7 +365,7 @@ class EngineSynth {
   int afTick = 0;
   std::vector<Bang> ibangs;
   std::vector<Backfire> backfires;
-  double blLp = 0;
+  double blLp = 0, blLp2_ = 0;
   double outEx_ = 0, outIn_ = 0, outMech_ = 0, dcEx_[2] = {0, 0}, dcIn_[2] = {0, 0}, dcMe_[2] = {0, 0};
   std::vector<AfElem> afElems;
   double afTipD = 60, afBodyF = 120;
