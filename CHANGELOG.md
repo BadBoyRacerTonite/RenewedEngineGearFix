@@ -1,19 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.5.1
+
+Better idles, and a clean cockpit view. For both packs. Mostly petrol engines: the diesels keep their idle.
 
 ### What's new for players
 
-- **Cockpit view: no more distortion.** At full throttle the engine was cut flat, and played louder than from outside. It is now
-  clean, and about as loud as from the chase camera.
-- **Cockpit view: muffled pops.** The pops and bangs now sound as if heard from inside the car, like the engine.
-- **Tuning keeps the character of the car.** A new exhaust changes the exhaust only: the intake and the engine's own noises stay the
-  car's. Before, they changed a little too, at random.
-- **Idles that differ.** A modern engine idles evenly, with the beat of its own cylinders. An old V8 or a race cam lopes. Before, most
-  sporty engines missed at random at idle, all in the same way.
+- **Every idle has its own character.** A modern engine idles evenly. An old V8 or a race cam lopes. Before, most sporty engines
+  missed at random, all in the same way.
+- **Deeper idles.** More lows from the exhaust, without the thin whistle and the ticking on top.
+- **Cockpit view: no more distortion.** At full throttle the sound was cut flat, and louder than from outside. It is now clean, and
+  about as loud as from the chase camera.
+- **Cockpit view: muffled pops.** You hear the pops and bangs from inside the car, like the engine.
+- **A tuning exhaust changes only the exhaust.** It is still louder and brighter than the stock one, but the engine behind it no longer
+  changes a little too, at random.
 
-- **Deeper idles.** More lows from the exhaust, and no more thin whistle or ticking on top. Each firing is also a little different from
-  the one before.
+**Updating from 0.5.0.** Replace `RenewedEngine.asi` and the `RenewedEngine` folder. Keep your own ini: there is no new setting.
 
 ### Technical changes
 
