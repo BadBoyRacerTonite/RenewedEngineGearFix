@@ -54,6 +54,10 @@ void PipeEngine::Tube::read() {
   ob = lb * loss;
 }
 
+// at idle: how much of the lows is added, how hard the valves shut, how much of the block's ring is held back,
+// and how unlike one firing is to the next (little gas, a lazy flame: no two burn the same)
+constexpr double kIdleLife = 0.14, kIdleDeep = 1.2, kIdleTick = 1.1, kIdleMech = 0.4;
+
 void PipeEngine::Reson::init(double f, double q, double sr) {
   const double w = 2 * kPi * f / sr, r = std::exp(-w / 2 / q);
   b1 = 2 * r * std::cos(w);
@@ -144,11 +148,15 @@ void PipeEngine::init(const PipeSpec& sp, double sr, uint32_t seed) {
     tail_[u].init(e.tail * k, e.pipe, 0.99, K(0.82), 0.25, sr);
   }
   for (auto& t : run_) t.set(350, sr);
+  deep_.init(88, 0.9, sr);
   body_[0].init(720 * e.mechTone, 6, sr); body_[1].init(1500 * e.mechTone, 7, sr); body_[2].init(2900 * e.mechTone, 6, sr);
   inR_[0].init(150 * e.airbox[0], 2.2, sr); inR_[1].init(420 * e.airbox[1], 2.5, sr); inR_[2].init(1100 * e.airbox[2], 2, sr);
   for (int i = 0; i < 2; i++) rl_[i] = tip_[i] = tm_[i] = 0;
   pI_ = z0_ = z1_ = tick_ = env_ = 0;
-  hp_[0] = hp_[1] = hp_[2] = 0;
+  hp_[0] = hp_[1] = hp_[2] = il_[0] = il_[1] = 0;
+  life_ = lifeS_ = slow_ = 0;
+  kLife_ = 1 - std::exp(-1 / (0.008 * sr));
+  kIl_ = 1 - std::exp(-2 * kPi * 420 / sr);
   blk_ = 0;
   tqAcc_ = tqMean_ = 0; tqN_ = 0;
   temps();
@@ -233,9 +241,10 @@ double PipeEngine::cylinders_() {
       const bool ok = lit_[c] && mf_[c] > air * 0.045 && mf_[c] > 1e-9 && fb < 0.62 + 0.08 * rnd();
       if (ok) {
         burning_[c] = 1;
+        life_ = rnd();
         bX_[c] = 0;
         const double q = std::min(mf_[c], air / 14.7);
-        Q_[c] = q * kLHV * (e.turbo ? 0.84 : 0.95) * heat_[c] * (1 + 0.025 * rnd());
+        Q_[c] = q * kLHV * (e.turbo ? 0.84 : 0.95) * heat_[c] * (1 + (0.025 + kIdleLife * slow_) * rnd());
         // much burnt gas left in the charge: the flame may not cross it whole
         if (fb > 0.36) Q_[c] *= 1 - std::min(0.6, (fb - 0.36) * 2.4) * (0.5 + 0.5 * rnd());
         bD_[c] *= 1 + (0.05 + fb * 0.35) * rnd();
@@ -412,28 +421,37 @@ void PipeEngine::sample(double& ex, double& in, double& mech) {
   z0_ += (n1 - z0_) * kZ0_;
   // (off the gas the pulses that stir the flow are gone)
   const double jn = (n1 - z0_) * 0.02 * e.damp * jet_ * (0.15 + 0.85 * std::min(1.0, 1.5 * thr_));
+  // 1 at idle, 0 from 1500 rpm above it or on the gas
+  const double slow = slow_ = std::max(0.0, 1 - std::max(0.0, ctl_.rpm - e.idle) / 1500) * (1 - std::min(1.0, 3 * ctl_.gas));
   double e0 = tip_[0] + jn * tm_[0] * tm_[0] * 9;
   if (e.lines > 1) e0 = 0.5 * (e0 + tip_[1] + jn * tm_[1] * tm_[1] * 9);
+  lifeS_ += (life_ - lifeS_) * kLife_;
+  e0 *= 1 + 0.25 * slow * lifeS_;
+  // the depth of an idle: the slow pulses fill the silencer's boxes and the floor above them, a plain tube has neither
+  const double d0 = deep_.y1;
+  e0 += kIdleDeep * slow * 2 * (deep_.run(e0) - d0);
   const double dI = (sumIn_ - pI_) / k48_;
   pI_ = sumIn_;
   double inn = inR_[0].run(dI) * 5 + inR_[1].run(dI) * 6 + inR_[2].run(dI) * 4 + dI * 0.25;
   // (at idle the shut throttle stands between the valves and the airbox: the exhaust is what is heard)
-  const double shut = 0.075 + 0.045 * clampd((ctl_.rpm - 1.1 * e.idle) / 1200, 0, 1);
+  const double shut = 0.05 + 0.07 * clampd((ctl_.rpm - 1.1 * e.idle) / 1200, 0, 1);
   inn *= (shut + (1 - shut) * std::min(1.0, thr_ * 1.3)) * (e.turbo ? 0.3 : 1) * e.intake;
   z1_ += (n1 - z1_) * kZ1_;
+  // (and the runners' own ring, a thin whistle of 1 to 2 kHz, does not get past that throttle and the airbox)
+  il_[0] += (inn - il_[0]) * kIl_; il_[1] += (il_[0] - il_[1]) * kIl_;
+  inn += (il_[1] - inn) * slow;
   inn += z1_ * std::fabs(Mth_) * 0.012 * e.breath;
   tickDeg_ += ctl_.dth;
   // two of them a cylinder, all along the cycle
   if (const double gap = 360.0 / n_; tickDeg_ >= gap) {
     tickDeg_ -= gap;
     valve_ = (valve_ + 1) % (2 * n_);
-    const double slow = std::max(0.0, 1 - std::max(0.0, ctl_.rpm - e.idle) / 1500) * (1 - std::min(1.0, 3 * ctl_.gas));
-    tick_ += (0.25 + ctl_.rpm * 4e-5) * (1 + (2.4 * e.tick * seat_[size_t(valve_)] - 1) * slow);
+    tick_ += (0.25 + ctl_.rpm * 4e-5) * (1 + (kIdleTick * e.tick * seat_[size_t(valve_)] - 1) * slow);
   }
   tick_ *= kTick_;
   const double mx = dpB_ * 1e-7 + tick_ * n1 * 0.004;
   const double me = body_[0].run(mx) * 7 + body_[1].run(mx) * 8 + body_[2].run(mx) * 7;
-  double v[3] = {e0 * 7.2 * (1 - 0.5 * inT), inn * 0.85 * (0.62 + 0.88 * inT), me * 0.055 * (0.5 + 0.25 * inT) * e.mech}, sum = 0;
+  double v[3] = {e0 * 7.2 * (1 - 0.5 * inT), inn * 0.85 * (0.62 + 0.88 * inT), me * 0.055 * (0.5 + 0.25 * inT) * e.mech * (1 - kIdleMech * slow)}, sum = 0;
   for (int i = 0; i < 3; i++) { hp_[i] += (v[i] - hp_[i]) * kHp_; v[i] -= hp_[i]; sum += v[i]; }
   // the compressor: a quiet idle comes up, as the ear does it, and the loudest cracks round off
   const double pk = std::fabs(sum);

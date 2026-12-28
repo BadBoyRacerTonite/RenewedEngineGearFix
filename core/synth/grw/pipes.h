@@ -96,8 +96,8 @@ class PipeEngine {
   int tqN_ = 0, valve_ = 0;
   std::vector<double> seat_;  // per valve pair: how loud it shuts (no two are set alike)
   double rl_[2] = {}, tip_[2] = {}, tm_[2] = {};
-  Reson body_[3], inR_[3];
-  double pI_ = 0, z0_ = 0, z1_ = 0, zV_ = 0, tick_ = 0, hp_[3] = {}, env_ = 0, tickDeg_ = 0;
+  Reson body_[3], inR_[3], deep_;
+  double pI_ = 0, z0_ = 0, z1_ = 0, zV_ = 0, tick_ = 0, il_[2] = {}, kIl_ = 0, slow_ = 0, life_ = 0, lifeS_ = 0, kLife_ = 0, hp_[3] = {}, env_ = 0, tickDeg_ = 0;
   double kTip_ = 0.55, kZ0_ = 0.35, kZ1_ = 0.2, kTick_ = 0.985, kHp_ = 0.0022, kAtk_ = 0.02, kRel_ = 0.99996, kMex_ = 0.004, kMth_ = 0.02;
 };
 

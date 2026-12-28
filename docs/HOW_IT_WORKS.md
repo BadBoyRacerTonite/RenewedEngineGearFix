@@ -116,7 +116,8 @@ When a car goes away its synth goes back to a pool (16 kept) and the next car of
     (`phaser`), so it burns evenly. A carburettor, two valves or a race engine keeps its overlap: burnt gas stays in the
     cylinder, some burns are weak or fail, and the revs hunt (`camRough`, 0 to 1).
   - The airbox's three resonances follow the runners' length and the engine's size, the block's its bore, and each car
-    has its own shift. The shut throttle holds the intake back at idle.
+    has its own shift. The shut throttle holds the intake back at idle, above all the ring of its runners, and
+    the exhaust gets a lift around 90 Hz.
   - The compressor plays every engine as loud, so each car's loudness is put back once, when it is built, up to what the
     output holds. The hiss of the jet is scaled to the engine's size: big engines drowned in it.
 - **Simulated cylinders** (`cylinders.cpp`, for the diesels, the rotary and the two-strokes). At every sample each

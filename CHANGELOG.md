@@ -12,6 +12,9 @@
 - **Idles that differ.** A modern engine idles evenly, with the beat of its own cylinders. An old V8 or a race cam lopes. Before, most
   sporty engines missed at random at idle, all in the same way.
 
+- **Deeper idles.** More lows from the exhaust, and no more thin whistle or ticking on top. Each firing is also a little different from
+  the one before.
+
 ### Technical changes
 
 - The in-car mix leaves the synth without its ceiling at 1: the mixer's limiter does that work. `kCabin` sets its level.
@@ -22,7 +25,9 @@
   - the control of the idle's air no longer swings: a big V12 went up and down by 6 dB every two seconds;
   - the revs hunt, and the burns vary, with the overlap that is left (`rough_`);
   - the intake's resonances and the block's follow the size of the engine. They were the same on every car;
-  - the valves are heard shutting, two a cylinder, each a little differently.
+  - the valves are heard shutting, two a cylinder, each a little differently, but well under the exhaust;
+  - the intake's runners, which rang alone between 1 and 2 kHz, are damped by the shut throttle (two poles at 420 Hz);
+  - the exhaust gets a wide lift around 90 Hz, and its pulses vary from one firing to the next (`kIdleDeep`, `kIdleLife`).
 - `ownId` in a sheet: what a car's own small differences are drawn from, instead of its `id`. The catalog sets it on tuning lines.
 
 ## 0.5.0
