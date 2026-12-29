@@ -11,6 +11,7 @@
 
 #include "grw/car_spec.h"
 #include "grw/cylinders.h"
+#include "grw/gas.h"
 #include "grw/pipes.h"
 #include "grw/turbo.h"
 
@@ -156,14 +157,16 @@ class EngineSynth {
   double charge01() const;
   bool cylOn_ = false;  // the simulated cylinders play (off: the drawn puffs, a reference to set their level against)
   // ---- the four-stroke petrol engines' core (pipes.h)
-  std::unique_ptr<PipeEngine> pipes_;
-  bool pipesOn_ = false;
+  std::unique_ptr<EngineModel> pipes_;  // pipes.h, or gas.h when the sheet asks for it ("detail" "gas")
+  bool pipesOn_ = false, gas_ = false;
   double pipeOut_ = 1, pipeEx_ = 0, pipeIn_ = 0, pipeMe_ = 0, pipeMono_ = 0, pipeMain_ = 0, pipeUp_ = 1, pipeUpS_ = 1, pipeLp_ = 0, pipeLpA_ = 0.16;
+  bool pipeOutSet_ = false;  // "detail" "out"
   double pipeCr_ = 10, pipeLobe_ = 110;
   int pipeValves_ = 4;
   std::vector<float>* pipePeaks_ = nullptr;  // (calibration only)
   PipeCtl pipeCtl_;
   PipeSpec pipeSpec() const;
+  GasSpec gasSpec(const PipeSpec& p) const;
   static double camRough(const PipeSpec& s, bool carb);
   void pipeCharge(int k, bool fires, double idleish, const AfCharge& left);
   void pipeStep(double cycleHz, bool ctl);

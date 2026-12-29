@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Technical changes
+
+- A second model for petrol engines and rotaries, `core/synth/gas.cpp`: the gas from the intake's mouth to the tips, in pascals. A sheet asks
+  for it with `"detail": {"gas": 1}`. No car of the two packs does yet, and without it nothing changes.
+- `detail.out` (dB): a level of the car's own for that model, instead of the one set again for each exhaust line.
+- `wool` on a `res` or a `straight` `muffler`: with that model, the packing around the pierced tube is simulated.
+- `acoustics.ports`, `acoustics.spark` and `acoustics.intake.pedal`: with that model, larger ports, an earlier spark and a sharper pedal.
+- `android/shim` has the SSE functions that model uses.
+
 ## 0.5.1
 
 Better idles, and a clean cockpit view. For both packs. Mostly petrol engines: the diesels keep their idle.

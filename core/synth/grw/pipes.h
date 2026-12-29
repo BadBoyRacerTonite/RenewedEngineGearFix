@@ -47,18 +47,30 @@ struct PipeCtl {
   double inside = 0;           // 0 heard from outside, 1 in the cabin
 };
 
-class PipeEngine {
+/** the gas between an engine's cylinders and the open air, as engine_synth.cpp drives it: pipes.h's, or gas.h's */
+class EngineModel {
+ public:
+  virtual ~EngineModel() = default;
+  /** cylinder c's next charge: how strong it burns, and whether it lights */
+  virtual void charge(int c, double heat, bool lights) = 0;
+  virtual void control(const PipeCtl& c) = 0;
+  virtual void sample(double& ex, double& in, double& mech) = 0;
+  /** the share of burnt gas in a cylinder's charge; the gas's speed at the tip (m/s) */
+  virtual double burnt(int) const { return 0; }
+  virtual double tipSpeed() const { return 0; }
+  uint32_t opened = 0;  // this sample: the cylinders whose exhaust valve has just opened
+  double work = 0;      // J on the crank, this sample
+};
+
+class PipeEngine : public EngineModel {
  public:
   void init(const PipeSpec& s, double sampleRate, uint32_t seed);
   /** the revs jumped (a test, a new car): no transient */
   void setPhase(double degrees);
-  /** cylinder c's next charge: how strong it burns, and whether it lights */
-  void charge(int c, double heat, bool lights) { heat_[size_t(c)] = heat; lit_[size_t(c)] = lights; }
-  void control(const PipeCtl& c) { ctl_ = c; }
+  void charge(int c, double heat, bool lights) override { heat_[size_t(c)] = heat; lit_[size_t(c)] = lights; }
+  void control(const PipeCtl& c) override { ctl_ = c; }
   /** one sample, with the compressor's gain already on it */
-  void sample(double& ex, double& in, double& mech);
-  uint32_t opened = 0;  // this sample: the cylinders whose exhaust valve has just opened
-  double work = 0;      // J on the crank, this sample
+  void sample(double& ex, double& in, double& mech) override;
 
  private:
   struct Tube {

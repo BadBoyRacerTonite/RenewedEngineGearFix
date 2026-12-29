@@ -139,7 +139,8 @@ engine:
 
 - **Four-stroke petrol engines**: the sound comes from the geometry above and the exhaust line. To adjust it: `voice.level` and
   `voice.idleLevel` (dB, the whole engine), `voice.full` and `voice.idle` (a tone curve), `detail` (small noises) and, in `soundTone`, `intake`, `lope`
-  and `turbo`. The other `soundTone` values are hardly heard on them.
+  and `turbo`. The other `soundTone` values are hardly heard on them. With `detail.gas`, use no tone curve: it hides a
+  defect and leaves its cause. Correct the size that is wrong, most often in the exhaust line, or simulate what is missing.
 - **Diesels, rotary, two-strokes**: `soundTone`: `bright`, `roar`, `pulse`, `noise`, `gain`, `intake`, `idleGain`, `turbo` and
   `knock` (diesel).
 

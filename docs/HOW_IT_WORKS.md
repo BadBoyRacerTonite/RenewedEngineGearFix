@@ -120,6 +120,19 @@ When a car goes away its synth goes back to a pool (16 kept) and the next car of
     the exhaust gets a lift around 90 Hz.
   - The compressor plays every engine as loud, so each car's loudness is put back once, when it is built, up to what the
     output holds. The hiss of the jet is scaled to the engine's size: big engines drowned in it.
+- **The gas model** (`gas.cpp`, four-stroke petrol engines and rotaries whose sheet has `"detail": {"gas": 1}`; no car of the two packs yet). It takes
+  the place of the bench's pipes, and is driven the same way (`EngineModel`). `EngineSynth::gasSpec` gives it every pipe and box of the sheet.
+  - Each cylinder is a mass of gas with its pressure, temperature and share of burnt gas, between valves whose jets are turbulent. A rotary has the three
+    faces of each rotor, with ports in the rim or in the side plates.
+  - Pipes are two waves, one each way, carried by the mean flow. A crest runs faster than its trough, up to a standing shock. The wall takes little,
+    and only from what vibrates.
+  - Where the width changes, the flow loses its head as a jet, and that jet flutters. A catalytic converter rubs like a filter. A silencer is its own
+    rooms and pierced tubes.
+  - Packing (`wool`): short pieces of pierced tube, each with the weight of the gas in its holes, a layer of fibres near the tube, a deeper one, and the
+    flow along both layers from a piece to the next. The resistance grows with the heat of the fibres.
+  - The intake has its runners, plenum, throttle, duct, airbox and filter, down to its mouth.
+  - What is heard is the pressure at one metre from the tips and from the intake's mouth, and the block. A slow ear follows the loudness, never the wave, to
+    fit the forty decibels between an idle and a full pull.
 - **Simulated cylinders** (`cylinders.cpp`, for the diesels, the rotary and the two-strokes). At every sample each
   cylinder has a volume (rod and crank), a pressure, a mass and a share of burnt gas. It compresses, burns (a Wiebe
   curve; a diesel's premixed knock, then its slower burn), loses heat to its walls, and trades gas through its valves:

@@ -41,6 +41,7 @@ The code is in three folders: `core/` is the same on every platform (no game, Wi
 | `core/render.*` | placement, cabin mix, occlusion, tunnel, reverb, limiter |
 | `core/synth/engine_synth.cpp` | the engine synth: exhaust and intake pipes, heat, afterfire, limiter, mix |
 | `core/synth/pipes.cpp` | the four-stroke petrol engines |
+| `core/synth/gas.cpp` | the same engines and the rotaries, on the gas model (`detail.gas` on the sheet) |
 | `core/synth/cylinders.cpp`, `chambers.cpp` | the diesels; the rotary and the two-strokes |
 | `core/synth/turbo.cpp` | the turbo |
 | `core/synth/car_spec.cpp`, `json.cpp` | the car spec and a small JSON reader |
