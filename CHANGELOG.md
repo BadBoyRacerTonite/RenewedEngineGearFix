@@ -4,12 +4,20 @@
 
 ### Technical changes
 
-- A second model for petrol engines and rotaries, `core/synth/gas.cpp`: the gas from the intake's mouth to the tips, in pascals. A sheet asks
-  for it with `"detail": {"gas": 1}`. No car of the two packs does yet, and without it nothing changes.
-- `detail.out` (dB): a level of the car's own for that model, instead of the one set again for each exhaust line.
-- `wool` on a `res` or a `straight` `muffler`: with that model, the packing around the pierced tube is simulated.
-- `acoustics.ports`, `acoustics.spark` and `acoustics.intake.pedal`: with that model, larger ports, an earlier spark and a sharper pedal.
-- `android/shim` has the SSE functions that model uses.
+Four-stroke petrol engines and the rotary sound different from 0.5.1, in both packs. Diesels and two-strokes do not change.
+
+- Petrol engines (`pipes.cpp`):
+  - the runners stand in a row along the plenum, so the throttle hears each cylinder at its own moment (`detail.plenum`, 0.4 by default);
+  - the exhaust is twice as loud against the intake and the block (`detail.exhaust`, 2 by default), and the hiss of the gas is lower
+    (`detail.jet`, 0.24 by default);
+  - `detail.steep` (1 by default) sets how fast the exhaust's waves steepen into shocks, for a car whose line cracks;
+  - their peaks are never bent: the ceiling, the saturation of the intake and the rounding of the loudest cracks are gone. The mixer's limiter does that work.
+- The rotary has a model of its own, `rotary.cpp`: the gas of its six faces, from the intake's mouth to the tips, in pascals. It takes the place of the one in
+  `chambers.cpp`. `detail.out` (dB) is its level, the same for all its exhausts.
+- For the rotary: `wool` on a `res` or a `straight` `muffler` (the packing around the pierced tube is simulated), `acoustics.ports`, `acoustics.spark` and
+  `acoustics.intake.pedal` (larger ports, an earlier spark, a sharper pedal).
+- The motorbikes' sheets in the Realistic pack set `plenum` to 0 and `exhaust` to 1: their balance stays as it was.
+- `android/shim` has the SSE functions `rotary.cpp` uses.
 
 ## 0.5.1
 
