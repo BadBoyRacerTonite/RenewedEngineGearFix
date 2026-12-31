@@ -1351,7 +1351,6 @@ void ReadSettings() {
   g_volume = IniNum(main, L"Volume", 0.6, 0.0, 4.0);
   g_muteVanilla = IniBool(main, L"MuteVanillaEngine", true);
   g_syncShifts = IniBool(L"Gearbox", L"SyncShifts", true);
-  Log("sync shifts with the game: %d", int(g_syncShifts));
   g_tunnelOn = IniBool(main, L"TunnelEcho", true);
   g_flamesOn = IniBool(main, L"ExhaustFlames", true);
   g_telOn = IniBool(main, L"Telemetry", false);
@@ -1380,6 +1379,7 @@ void Init() {
   g_log = IniBool(L"RenewedEngine", L"Log", true);
   if (g_log) { FILE* f = nullptr; if (_wfopen_s(&f, (g_base + L".log").c_str(), L"w") == 0 && f) fclose(f); }
   Log("RenewedEngine %s", RE_VERSION);
+  Log("sync shifts with the game: %d", int(g_syncShifts));
   if (const uint32_t sig = ExeSignature(); sig != 0x94BF) {
     Log("this gta_sa.exe is not version 1.0 US (0x82457C = %08X): RenewedEngine does nothing", unsigned(sig));
     // before the game opens its window, so it cannot end up behind a fullscreen picture
